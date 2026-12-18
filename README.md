@@ -42,7 +42,7 @@ npx tsc --noEmit
 - Xem bảng lệnh tự thao tác đầy đủ trong [docs/CLI_GUIDE.md](docs/CLI_GUIDE.md).
 
 ### Cách 1: Vercel (Khuyến nghị)
-1. **Qua giao diện Web (tự động cập nhật khi push `main`)**: Vào Vercel chọn **Add New… → Project**, import repository `manhdung0510/Ulis` (Vercel tự đọc `vercel.json`: build `npm run build`, output `dist`).
+1. **Qua giao diện Web (tự động cập nhật khi push `main`)**: Vào Vercel chọn **Add New… → Project**, import repository `manhdung0510/Ulis`, đặt **Project Name** viết chữ thường (ví dụ `ulis-hoa`) rồi bấm **Deploy** (Vercel tự đọc `vercel.json`: cài bằng `npm ci`, build `npm run build`, output `dist`).
 2. **Hoặc qua Vercel CLI ngay trên máy**:
    ```powershell
    vercel login
