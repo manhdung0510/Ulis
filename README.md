@@ -38,19 +38,21 @@ npx tsc --noEmit
 
 ## 2. Đưa lên đường link công khai (Deploy)
 
-- **Link GitHub Pages cố định của dự án:** https://manhdung0510.github.io/Ulis/
-- Dự án cấu hình `base: './'` và dùng `HashRouter`, nên chạy ổn định trên mọi đường dẫn con (subpath) mà không bị lỗi 404 khi tải lại trang.
+- Dự án cấu hình sẵn [vercel.json](vercel.json), đặt `base: './'` và dùng `HashRouter`, nên chạy ổn định trên cả tên miền gốc `/` của **Vercel** lẫn subpath `/Ulis/` của **GitHub Pages**.
+- Xem bảng lệnh tự thao tác đầy đủ trong [docs/CLI_GUIDE.md](docs/CLI_GUIDE.md).
 
-### Cách 1: GitHub Pages (tự động cập nhật)
-1. Thiết lập một lần duy nhất trên GitHub: vào **Settings → Pages**, ở mục **Source** chọn **GitHub Actions**.
-2. Từ đó về sau, mỗi lần commit và push lên nhánh `main`, workflow `.github/workflows/deploy.yml` sẽ tự động chạy `npm ci`, kiểm tra kiểu, `npm run build` và cập nhật trực tiếp lên `https://manhdung0510.github.io/Ulis/`.
+### Cách 1: Vercel (Khuyến nghị)
+1. **Qua giao diện Web (tự động cập nhật khi push `main`)**: Vào Vercel chọn **Add New… → Project**, import repository `manhdung0510/Ulis` (Vercel tự đọc `vercel.json`: build `npm run build`, output `dist`).
+2. **Hoặc qua Vercel CLI ngay trên máy**:
+   ```powershell
+   vercel login
+   vercel link
+   vercel --prod
+   ```
 
-### Cách 2: Vercel hoặc Netlify
-1. Import repository GitHub vào Vercel hoặc Netlify.
-2. Giữ cấu hình mặc định:
-   - **Build command:** `npm run build`
-   - **Output directory:** `dist`
-3. Bấm Deploy để nhận đường link công khai.
+### Cách 2: GitHub Pages (dự phòng)
+1. Link GitHub Pages hiện có: https://manhdung0510.github.io/Ulis/
+2. Mỗi lần commit và push lên nhánh `main`, workflow `.github/workflows/deploy.yml` chạy `npm ci`, kiểm tra kiểu, `npm run build` và cập nhật bản dự phòng.
 
 ---
 
@@ -69,7 +71,8 @@ npx tsc --noEmit
 
 ## 4. Tài liệu kỹ thuật liên quan
 
-- [AGENTS.md](AGENTS.md): Quy tắc làm việc chuẩn của dự án (hỏi lại khi chưa chắc 100%, báo cáo có bằng chứng, tự động commit/push lên `main` để cập nhật GitHub Pages).
+- [AGENTS.md](AGENTS.md): Quy tắc làm việc chuẩn của dự án (hỏi lại khi chưa chắc 100%, báo cáo có bằng chứng, tự động commit/push lên `main`).
+- [docs/CLI_GUIDE.md](docs/CLI_GUIDE.md): Sổ tay lệnh CLI tự chạy kiểm tra, Git và deploy Vercel bằng PowerShell.
 - [docs/CONTENT.md](docs/CONTENT.md): Bản đồ toàn bộ tệp nội dung và quy ước trạng thái (`placeholder` / `draft-needs-review` / `final`).
 - [docs/HANDOFF.md](docs/HANDOFF.md): Mô tả các service trong `src/services/` và danh sách API cần có khi chuyển sang backend thật.
 - [docs/DECISIONS.md](docs/DECISIONS.md): Nhật ký các quyết định thiết kế & kỹ thuật.
