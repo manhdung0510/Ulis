@@ -73,6 +73,8 @@ npx tsc --noEmit
 ## 4. Tài liệu kỹ thuật liên quan
 
 - [AGENTS.md](AGENTS.md): Quy tắc làm việc chuẩn của dự án (hỏi lại khi chưa chắc 100%, báo cáo có bằng chứng, tự động commit/push lên `main`).
+- [docs/PROJECT_ROADMAP.md](docs/PROJECT_ROADMAP.md): Lộ trình nâng cấp toàn diện Họa v2 (4 Milestones) và danh sách repo tham khảo trên GitHub.
+- [docs/RULES.md](docs/RULES.md): Bộ quy tắc kỷ luật kỹ thuật, an toàn tâm lý, ngân sách ảnh, bản quyền và kiểm soát Git cho dự án Họa.
 - [docs/CLI_GUIDE.md](docs/CLI_GUIDE.md): Sổ tay lệnh CLI tự chạy kiểm tra, Git và deploy Vercel bằng PowerShell.
 - [docs/CONTENT.md](docs/CONTENT.md): Bản đồ toàn bộ tệp nội dung và quy ước trạng thái (`placeholder` / `draft-needs-review` / `final`).
 - [docs/HANDOFF.md](docs/HANDOFF.md): Mô tả các service trong `src/services/` và danh sách API cần có khi chuyển sang backend thật.
