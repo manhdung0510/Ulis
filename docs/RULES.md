@@ -62,12 +62,14 @@ Tài liệu này dùng để **siết chặt kỷ luật làm việc** cho cả 
 
 ---
 
-## Luật 6 — Vệ sinh Git, Kiểm chứng & Báo cáo Bằng chứng
+## Luật 6 — Kiểm soát Phát hành, Vệ sinh Git & Báo cáo Bằng chứng
 
-1. **Bảo vệ repo khỏi file nhị phân nặng (`Git Hygiene`)**:
+1. **Chỉ Commit, Push & Deploy khi có lệnh rõ ràng**:
+   - Sau khi sửa mã nguồn hoặc tài liệu, chỉ chạy bộ kiểm tra cục bộ và giữ thay đổi trên máy để người dùng xem trước (`npm run dev` / kiểm thử). Tuyệt đối **không tự động** `git commit`, `git push` hay `vercel --prod` nếu người dùng chưa yêu cầu trực tiếp.
+2. **Bảo vệ repo khỏi file nhị phân nặng (`Git Hygiene`)**:
    - Tuyệt đối **không dùng `git add .` một cách mù quáng** khi trong `docs/` đang chứa các tệp thiết kế in ấn gốc (`*.pdf`, `*.png` dung lượng `5–55 MB` chưa liệt kê trong `.gitignore`).
    - Chỉ `git add` đích danh các tệp mã nguồn (`src/`), cấu hình (`vercel.json`, `package.json`), tài liệu `.md`, và ảnh đã tối ưu trong `src/assets/brand/`. Không bao giờ commit `node_modules/` hay `.vercel/`.
-2. **Cổng kiểm tra chất lượng bắt buộc (Quality Gate) trước mọi commit**:
+3. **Cổng kiểm tra chất lượng bắt buộc (Quality Gate) trước mọi commit**:
    - Chạy lần lượt trên Windows PowerShell (không dùng `&&`):
      ```powershell
      npm test
@@ -76,6 +78,6 @@ Tài liệu này dùng để **siết chặt kỷ luật làm việc** cho cả 
      npm run build
      ```
    - Mọi test phải pass 100% (không xóa/skip test cũ để ép xanh), 0 lỗi & 0 warning ESLint/TypeScript.
-3. **Báo cáo trung thực có bằng chứng**:
+4. **Báo cáo trung thực có bằng chứng**:
    - Mọi kết quả gửi lại phải kèm đường dẫn file thực tế, số lượng test vừa chạy, mã commit `git` và kết quả push/deploy; ghi rõ giới hạn nếu mới kiểm thử trên `jsdom` mà chưa mở trực tiếp bằng trình duyệt thật.
    - Sau mỗi thao tác hoàn thành, luôn gợi ý 2–3 bước tiếp theo thiết thực cho người dùng.

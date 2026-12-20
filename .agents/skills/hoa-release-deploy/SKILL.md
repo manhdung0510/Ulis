@@ -9,6 +9,7 @@ description: >-
 # Họa Release & Deploy Runbook (Windows + Vercel + GitHub Pages)
 
 ## Preconditions & Shell Rules
+- **Explicit Trigger Only**: **Never** auto-commit, push, or deploy after code/doc edits unless the user explicitly instructs you to commit, push, or deploy.
 - Shell is Windows PowerShell 5.1: **never use `&&`**. Separate commands with `;` and check `$LASTEXITCODE`.
 - Ensure [vercel.json](../../../vercel.json) keeps `"installCommand": "npm ci"` and `"outputDirectory": "dist"`.
 - Ensure [.gitignore](../../../.gitignore) ignores `node_modules/`, `.vercel`, and `.env*` (never commit Windows `node_modules` without Linux `+x` permissions).

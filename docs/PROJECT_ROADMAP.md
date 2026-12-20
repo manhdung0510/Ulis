@@ -56,7 +56,7 @@ flowchart LR
   1. Tạo trang **`/trai-nghiem`** gồm 3 không gian (kết hợp `WEB HỌA.docx` và 3 ảnh `Trang trải nghiệm`):
      - **Tô Màu Cảm Xúc Hôm Nay**: Mẫu *Bông hoa 8 cánh Plutchik*, *Mầm cây vươn mây*, *Dải thiên hà & Mặt trăng*, cộng mẫu từ bản giấy (*Bánh xe 6 lát tự đặt tên* & *Khuôn mặt Gam màu Cảm xúc trong tôi*); bảng 8 màu Plutchik, Tap-to-Fill lan màu, xuất ảnh **9:16** (`1080×1920`) có nút **Tải hình nền PNG** & **Lưu vào Sổ tay Web**.
      - **Khu Vườn Mầm Cây Tâm Trí**: Logic tích lũy **Giọt nước `💧`** sau mỗi Check-in / Bài tập / Tô màu; 3 cấp độ sinh trưởng SVG (Ngày 1–2 nhú mầm → Ngày 3–5 vươn lá → Ngày 7+ nở Bông hoa Plutchik tổng hợp màu sắc cả tuần); chạm chậu cây bật bounce animation + lời thoại động viên.
-     - *(Nếu duyệt)* **Xé nháp nỗi sợ**: Viết nỗi bận tâm → bấm nút xé/thả trôi kèm animation nhẹ nhàng (+1 giọt nước, không lưu vết nặng lòng).
+     - *(Đã chốt 2A)* **Xé nháp nỗi sợ**: Viết nỗi bận tâm → bấm nút xé/thả trôi kèm animation nhẹ nhàng (+1 giọt nước, không lưu vết nặng lòng).
   2. Nâng cấp **`/nhat-ky`** với 4 module phân tích:
      - **Chỉ số Hạ Nhiệt Căng Thẳng (`Stress Reduction Delta`)**: % giảm căng thẳng trung bình + biểu đồ cột sóng đôi SVG (Trước vs Sau).
      - **Thống kê Cảm xúc Plutchik & Top 3 Bẫy Tư Duy Thường Gặp** (🥇 #1, 🥈 #2, 🥉 #3).
@@ -67,20 +67,20 @@ flowchart LR
 ### Milestone 4 — Dữ liệu Demo Sân khấu, Soát An toàn & Chốt đi thi
 - **Mục tiêu**: Đảm bảo trình diễn Chung kết ULIS Hackathon 2026 mượt mà trong 3 phút, 0 lỗi vặt trên máy chiếu và điện thoại ban giám khảo.
 - **Đầu việc chi tiết**:
-  1. Bổ sung công cụ **Nạp dữ liệu demo 7 ngày mẫu** *(theo xác nhận)* để trình diễn ngay biểu đồ giảm căng thẳng, lịch 31 ngày, Top 3 bẫy và Mầm cây nở hoa ngày 7 mà không cần gõ tay trên sân khấu.
+  1. Bổ sung công cụ **Nạp dữ liệu demo 7 ngày mẫu** *(đã chốt 4A)* để trình diễn ngay biểu đồ giảm căng thẳng, lịch 31 ngày, Top 3 bẫy và Mầm cây nở hoa ngày 7 mà không cần gõ tay trên sân khấu.
   2. Rà soát tự động toàn bộ kho chữ VI/EN bằng unit test chống từ cấm (`AI`, `thông minh`, `chữa khỏi`, `bệnh nhân`, `chẩn đoán`, `điều trị`).
   3. Kiểm thử E2E trên trình duyệt thật ở 2 độ phân giải (`1280×800` & `375×812`), kiểm tra chế độ `npm run preview` offline phòng hội trường mất mạng.
   4. Chốt Production deploy trên `https://ulis-pi.vercel.app`.
 
 ---
 
-## 3. Các quyết định cần chốt trước khi bắt đầu Phase 1
+## 3. Các quyết định kiến trúc ĐÃ CHỐT trước Phase 1
 
-1. **Cách bố trí Mobile Nav khi thêm tab `Trải nghiệm` (6 mục chính)**: Giữ đủ 6 tab ngang thu gọn (`Trang chủ`, `Check-in`, `Bài tập`, `Trải nghiệm`, `Tham vấn`, `Nhật ký`) trên mobile `375px` hay giữ 5 tab dưới và đưa `Trải nghiệm` lên nút nổi / menu trên?
-2. **Mục `Xé nháp nỗi sợ`**: Có đưa thêm hoạt động mini *"Xé nháp nỗi sợ"* vào tab `Trải nghiệm` bên cạnh *Tô màu* và *Mầm cây* không?
-3. **Mẫu tô màu trong `Trải nghiệm`**: Gộp đủ cả **3 mẫu trong `WEB HỌA.docx`** (*Bông hoa 8 cánh*, *Mầm cây*, *Thiên hà*) LẪN **2 mẫu trong ảnh Trang trải nghiệm vừa gửi** (*Bánh xe 6 lát tự đặt tên* & *Khuôn mặt Gam màu Cảm xúc*)?
-4. **Nút "Nạp dữ liệu demo 7 ngày"**: Có tạo nút nạp nhanh dữ liệu mẫu phục vụ buổi thuyết trình Hackathon không (và đặt ở cuối trang Nhật ký hay thanh DemoNotice)?
-5. **Bản tiếng Anh (`EN`)**: Trong lúc chờ team bổ sung `SỔ TAY (TIẾNG ANH).docx`, tạm dịch các nhãn mới sang tiếng Anh ở mức vừa đủ chạy không lỗi hay tạm ẩn nút `EN` khi lên v2?
+1. **Cách bố trí Mobile Nav khi thêm tab `Trải nghiệm` (6 mục chính) — `Đã chốt 1A`**: Giữ đủ **6 tab ngang thu gọn** trên thanh đáy mobile `375px` (`Trang chủ`, `Check-in`, `Bài tập`, `Trải nghiệm`, `Tham vấn`, `Nhật ký`), giữ vùng chạm tối thiểu `>= 44px` cao.
+2. **Mục `Xé nháp nỗi sợ` — `Đã chốt 2A`**: Thêm hoạt động mini *"Xé nháp nỗi sợ"* làm mục thứ 3 trong tab `Trải nghiệm` bên cạnh *Tô màu* và *Mầm cây* (viết nhanh → animation xé/thả trôi + `+1` giọt nước `💧`, không lưu vết nặng lòng).
+3. **Mẫu tô màu trong `Trải nghiệm` — `Đã chốt 3A`**: Gộp đủ **5 mẫu** — 3 mẫu trong `WEB HỌA.docx` (*Bông hoa 8 cánh Plutchik*, *Mầm cây vươn mây*, *Dải thiên hà & Mặt trăng*) + 2 mẫu từ ảnh *Trang trải nghiệm* (*Bánh xe 6 lát tự đặt tên* & *Khuôn mặt Gam màu Cảm xúc trong tôi*).
+4. **Nút "Nạp dữ liệu demo 7 ngày" — `Đã chốt 4A`**: Có — đặt gọn ở cuối/mục quản lý dữ liệu của Nhật ký để trình diễn nhanh trên sân khấu Hackathon.
+5. **Bản tiếng Anh (`EN`) — `Đã chốt 5A`**: Trong lúc tạm gác [SỔ TAY (TIẾNG ANH).docx](S%E1%BB%94%20TAY%20%28TI%E1%BA%BENG%20ANH%29.docx), tạm dịch gọn sạch các nhãn mới sang tiếng Anh (`status: 'draft-needs-review'`) để nút `EN` luôn hoạt động không lỗi và khớp kiểm thử song ngữ.
 
 ---
 

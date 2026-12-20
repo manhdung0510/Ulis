@@ -13,14 +13,13 @@
 - Mọi báo cáo kết quả phải kèm bằng chứng thực tế vừa kiểm tra trong phiên (tên tệp/dòng code đã đọc hoặc sửa, kết quả `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build`, mã commit `git`).
 - Nếu có bước chưa kiểm tra được (ví dụ: không có `gh` CLI, chưa mở được trình duyệt thật, hay chưa kiểm tra được link live), phải ghi rõ giới hạn đó, tuyệt đối không suy đoán hoặc báo "đã xong" khi chưa chạy kiểm chứng.
 
-## 3. Tự động Commit, Push & Deploy (Vercel + dự phòng GitHub Pages)
-- **Link deploy chính (Vercel)**: `https://ulis-pi.vercel.app` (cấu hình tại [vercel.json](vercel.json)), tự động cập nhật khi push lên `main` qua Vercel Git Integration hoặc deploy thủ công bằng `vercel --prod` (xem chi tiết tại [docs/CLI_GUIDE.md](docs/CLI_GUIDE.md)).
-- **Link GitHub Pages dự phòng**: `https://manhdung0510.github.io/Ulis/` qua [.github/workflows/deploy.yml](.github/workflows/deploy.yml) (giữ nguyên để chạy dự phòng trừ khi tắt trên GitHub Settings).
-- **Vệ sinh Git & Tự động cập nhật sau mỗi lần hoàn thành**:
-  1. Chạy đầy đủ kiểm tra: `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build`.
+## 3. Quy trình Commit, Push & Deploy (Chỉ làm khi được yêu cầu)
+- **Link deploy chính (Vercel)**: `https://ulis-pi.vercel.app` (cấu hình tại [vercel.json](vercel.json)), liên kết nhánh `main` qua Vercel Git Integration; **Link GitHub Pages dự phòng**: `https://manhdung0510.github.io/Ulis/` qua [.github/workflows/deploy.yml](.github/workflows/deploy.yml).
+- **Cấm tự động Commit, Push & Deploy**: Sau khi hoàn thành công việc, chỉ chạy kiểm tra cục bộ (`npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build`) và giữ thay đổi trên máy để người dùng kiểm tra. **Tuyệt đối không tự ý chạy `git commit`, `git push`, hoặc `vercel --prod` nếu người dùng chưa yêu cầu rõ ràng.**
+- **Thao tác khi được lệnh Commit / Push / Deploy**:
+  1. Đảm bảo đã chạy đầy đủ `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build` sau lần sửa cuối.
   2. Kiểm tra `git status --short` để **chỉ stage đích danh các tệp hợp lệ** (tuyệt đối không dùng `git add .` nếu có file PDF/PNG gốc dung lượng lớn `> 5 MB` trong `docs/`, không commit `.vercel/` hay `node_modules/`).
-  3. Thực hiện `git commit` với message rõ nghĩa và `git push origin main`.
-  4. Khi push lên `main`, Vercel Git Integration tự động build và cập nhật lên `https://ulis-pi.vercel.app`.
+  3. Thực hiện `git commit`, `git push origin main` (hoặc `vercel --prod` nếu được yêu cầu) và báo cáo mã commit + trạng thái kiểm chứng (chi tiết lệnh xem tại [docs/CLI_GUIDE.md](docs/CLI_GUIDE.md)).
 
 ## 4. Nguyên tắc sản phẩm, Mã nguồn & Bản quyền Họa
 - **An toàn & nội dung**: Không dùng chữ `AI`, `thông minh`, `chữa khỏi`, `bệnh nhân`, `chẩn đoán`, hoặc `điều trị` (trừ dòng tuyên bố miễn trừ chuẩn). Không bịa số liệu, tên người thật, số điện thoại hay đường link.
