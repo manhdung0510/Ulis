@@ -25,6 +25,7 @@
 ## 4. Nguyên tắc sản phẩm, Mã nguồn & Bản quyền Họa
 - **An toàn & nội dung**: Không dùng chữ `AI`, `thông minh`, `chữa khỏi`, `bệnh nhân`, `chẩn đoán`, hoặc `điều trị` (trừ dòng tuyên bố miễn trừ chuẩn). Không bịa số liệu, tên người thật, số điện thoại hay đường link.
 - **Hiển thị demo**: Giữ dải thông báo cố định phía trên (`DemoNotice` banner) và tuyên bố miễn trừ ở footer, đầu mỗi bài tập, đầu cổng tham vấn; **không** dùng hộp thoại modal chặn lúc mới vào trang.
+  - **Không lặp hậu tố mẫu & ưu tiên SVG**: Không gắn `(mẫu)`, `(mô phỏng)`, `(demo)`, `(sample)` lên tiêu đề, tên giảng viên hay nút bấm (vì đã có `DemoNotice` ở đầu trang); ưu tiên icon SVG nét mảnh thay cho nhãn chữ đơn thuần (như nút `×` đóng hộp thoại) hoặc emoji.
 - **Kiến trúc tách lớp & Migration**: Mọi nội dung nằm ở `src/content/{vi,en}/` và `src/i18n/{vi,en}.ts`; mọi đọc/ghi dữ liệu đi qua `src/services/` và bắt buộc giữ hàm migration không mất dữ liệu cũ; TypeScript `strict` (không `any`, không `@ts-ignore`, không warning khi lint/build).
 - **Ngân sách tài nguyên ảnh & Tương phản**: Nén ảnh thương hiệu từ `docs/` thành WebP gọn nhẹ (`<= 250 KB/ảnh`) trong `src/assets/brand/` trước khi dùng; vùng chữ dài luôn giữ nền sáng tương phản **WCAG AA >= 4.5:1**.
 - **Bản quyền mã nguồn mở**: Cấm copy-paste mã nguồn từ repo GPL hoặc không rõ License; chi tiết tuân thủ [docs/RULES.md](docs/RULES.md).

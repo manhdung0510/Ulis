@@ -20,7 +20,7 @@ npm run lint                             # Kiểm tra lỗi cú pháp & quy chu�
 npm run build                            # Kiểm tra kiểu TypeScript (tsc --noEmit) + đóng gói thử vào dist/
 
 git status --short                       # Kiểm tra nhanh danh sách tệp vừa thêm/sửa/xóa
-git add .                                # Đưa toàn bộ thay đổi hợp lệ vào vùng chuẩn bị commit
+git add src docs/*.md vercel.json .gitignore README.md AGENTS.md  # Chỉ stage mã nguồn & tài liệu nhẹ (KHÔNG add file PDF/PNG thô > 5 MB trong docs/)
 git commit -m "feat: mo ta thay doi"     # Lưu lại một mốc thay đổi với mô tả ngắn gọn
 git push origin main                     # Đẩy lên GitHub -> Vercel tự động build và cập nhật ulis-pi.vercel.app
 ```
