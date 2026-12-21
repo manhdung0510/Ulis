@@ -1,6 +1,15 @@
 node_modules/
 .vercel
-
-
-.vercel
 .env*
+
+# Bảng theo dõi sức khỏe & tiến độ cục bộ (chỉ xem trên máy)
+hoa-status.html
+.hoa-status-state.json
+
+# Bảo vệ repo khỏi file thiết kế/in ấn nhị phân nặng trong docs/
+docs/*.pdf
+docs/*.png
+docs/*.jpg
+docs/*.jpeg
+docs/*.docx
+docs/*.zip

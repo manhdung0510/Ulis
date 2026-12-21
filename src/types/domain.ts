@@ -2,7 +2,7 @@ export type AppLanguage = 'vi' | 'en';
 
 export type ContentStatus = 'placeholder' | 'final' | 'draft-needs-review';
 
-export type EmotionId =
+export type LegacyEmotionId =
   | 'peaceful'
   | 'joyful'
   | 'anxious'
@@ -12,13 +12,46 @@ export type EmotionId =
   | 'tired'
   | 'confused';
 
+export type PlutchikBranchId =
+  | 'joy'
+  | 'trust'
+  | 'fear'
+  | 'surprise'
+  | 'sadness'
+  | 'disgust'
+  | 'anger'
+  | 'anticipation';
+
+export type EmotionId = PlutchikBranchId | LegacyEmotionId;
+
+export type PlutchikLevel = 1 | 2 | 3;
+
+export type PlutchikDyadId =
+  | 'optimism'
+  | 'love'
+  | 'submission'
+  | 'awe'
+  | 'disapproval'
+  | 'remorse'
+  | 'contempt'
+  | 'aggressiveness';
+
 export type IntensityLevel = 1 | 2 | 3 | 4 | 5;
+
+export interface PlutchikSelection {
+  primaryBranch: PlutchikBranchId;
+  level: PlutchikLevel;
+  secondaryBranch?: PlutchikBranchId;
+  dyadId?: PlutchikDyadId;
+  trigger?: string;
+}
 
 export interface MoodCheckin {
   id: string;
   dateKey: string;
   emotion: EmotionId;
   intensity: IntensityLevel;
+  plutchik?: PlutchikSelection;
   note?: string;
   createdAt: string;
   updatedAt: string;
@@ -33,6 +66,7 @@ export type ExerciseId =
 export interface EmotionStepValue {
   emotion: EmotionId;
   intensity: IntensityLevel;
+  plutchik?: PlutchikSelection;
 }
 
 export type ExerciseAnswerValue = string | string[] | number | EmotionStepValue;
@@ -48,6 +82,8 @@ export interface ExerciseSummary {
   emotionGroup?: string;
   emotionWords?: string[];
   bodySensations?: string[];
+  postEmotions?: string[];
+  postEmotionCustom?: string;
   summarySentence?: string;
 }
 
@@ -131,8 +167,52 @@ export interface Appointment {
   createdAt: string;
 }
 
+export interface PeerColorTile {
+  id: string;
+  colorHex: string;
+  emotionLabel: string;
+  message: string;
+  hugs: number;
+  isIllustrativeSeed?: boolean;
+  createdAt: string;
+}
+
+export interface CheckinPrefillSnapshot {
+  dateKey: string;
+  emotion: EmotionId;
+  intensity: IntensityLevel;
+  plutchik?: PlutchikSelection;
+  trigger?: string;
+  note?: string;
+  updatedAt: string;
+}
+
+export type ColoringTemplateId =
+  | 'plutchik-flower'
+  | 'sprout-clouds'
+  | 'galaxy-moon'
+  | 'six-slice-wheel'
+  | 'emotion-face';
+
+export interface ColoringArtworkEntry {
+  id: string;
+  templateId: ColoringTemplateId;
+  title: string;
+  regionColors: Record<string, string>;
+  customLabels?: Record<string, string>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MonthlyColorLog {
+  monthKey: string;
+  dayColors: Record<number, string>;
+  memorableNote?: string;
+  updatedAt: string;
+}
+
 export interface HoaStorageState {
-  version: 1;
+  version: 2;
   language: AppLanguage;
   onboardingDismissed: boolean;
   moodCheckins: MoodCheckin[];
@@ -140,4 +220,10 @@ export interface HoaStorageState {
   exerciseDrafts: Partial<Record<ExerciseId, ExerciseDraft>>;
   consultPosts: ConsultPost[];
   appointments: Appointment[];
+  mosaicTiles?: PeerColorTile[];
+  huggedTileIds?: string[];
+  waterDrops?: number;
+  checkinPrefill?: CheckinPrefillSnapshot;
+  coloringArtworks?: ColoringArtworkEntry[];
+  monthlyColorLogs?: Record<string, MonthlyColorLog>;
 }

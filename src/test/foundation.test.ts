@@ -32,29 +32,101 @@ describe('i18n parity', () => {
 });
 
 describe('design token contrast (WCAG AA)', () => {
-  it('meets contrast >= 4.5:1 for normal text and >= 3:1 for UI borders', () => {
-    expect(getContrastRatio('#2B2623', '#FAF6EF')).toBeGreaterThanOrEqual(4.5);
-    expect(getContrastRatio('#2B2623', '#F0E8DA')).toBeGreaterThanOrEqual(4.5);
-    expect(getContrastRatio('#5C534D', '#FAF6EF')).toBeGreaterThanOrEqual(4.5);
-    expect(getContrastRatio('#5C534D', '#F0E8DA')).toBeGreaterThanOrEqual(4.5);
-    expect(getContrastRatio('#A24A30', '#FAF6EF')).toBeGreaterThanOrEqual(4.5);
-    expect(getContrastRatio('#FFFDF9', '#A24A30')).toBeGreaterThanOrEqual(4.5);
-    expect(getContrastRatio('#3A5A4B', '#FAF6EF')).toBeGreaterThanOrEqual(4.5);
-    expect(getContrastRatio('#FFFDF9', '#3A5A4B')).toBeGreaterThanOrEqual(4.5);
-    expect(getContrastRatio('#8A7E72', '#FAF6EF')).toBeGreaterThanOrEqual(3.0);
+  it('meets contrast >= 4.5:1 for normal text and >= 3:1 for UI borders in Navy Blue palette', () => {
+    expect(getContrastRatio('#111D67', '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+    expect(getContrastRatio('#111D67', '#F5F7FC')).toBeGreaterThanOrEqual(4.5);
+    expect(getContrastRatio('#111D67', '#EAF0FB')).toBeGreaterThanOrEqual(4.5);
+    expect(getContrastRatio('#43507A', '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+    expect(getContrastRatio('#43507A', '#F5F7FC')).toBeGreaterThanOrEqual(4.5);
+    expect(getContrastRatio('#2344DC', '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+    expect(getContrastRatio('#FFFFFF', '#2344DC')).toBeGreaterThanOrEqual(4.5);
+    expect(getContrastRatio('#1E32B1', '#E5ECFC')).toBeGreaterThanOrEqual(4.5);
+    expect(getContrastRatio('#3357C2', '#FFFFFF')).toBeGreaterThanOrEqual(4.5);
+    expect(getContrastRatio('#FFFFFF', '#3357C2')).toBeGreaterThanOrEqual(4.5);
+    expect(getContrastRatio('#FFFFFF', '#111D67')).toBeGreaterThanOrEqual(4.5);
+    expect(getContrastRatio('#4C7CDC', '#FFFFFF')).toBeGreaterThanOrEqual(3.0);
+    expect(getContrastRatio('#4C7CDC', '#111D67')).toBeGreaterThanOrEqual(3.0);
   });
 });
 
 describe('storage migration and memory fallback', () => {
-  it('migrates partial/invalid objects cleanly to v1 schema', () => {
+  it('migrates partial/invalid objects cleanly to v2 schema', () => {
     const empty = migrateStorageState(null);
-    expect(empty.version).toBe(1);
+    expect(empty.version).toBe(2);
     expect(empty.language).toBe('vi');
 
     const partial = migrateStorageState({ language: 'en', onboardingDismissed: true });
+    expect(partial.version).toBe(2);
     expect(partial.language).toBe('en');
     expect(partial.onboardingDismissed).toBe(true);
     expect(Array.isArray(partial.moodCheckins)).toBe(true);
+  });
+
+  it('migrates v1 moodCheckins and legacy distortionIds without data loss', () => {
+    const migrated = migrateStorageState({
+      version: 1,
+      language: 'vi',
+      onboardingDismissed: true,
+      moodCheckins: [
+        {
+          id: 'mood-v1-1',
+          dateKey: '2026-11-18',
+          emotion: 'anxious',
+          intensity: 4,
+          note: 'Hồi hộp trước giờ nói',
+          createdAt: '2026-11-18T08:00:00Z',
+          updatedAt: '2026-11-18T08:00:00Z',
+        },
+        {
+          id: 'mood-v1-2',
+          dateKey: '2026-11-19',
+          emotion: 'peaceful',
+          intensity: 1,
+          createdAt: '2026-11-19T08:00:00Z',
+          updatedAt: '2026-11-19T08:00:00Z',
+        },
+      ],
+      exerciseEntries: [
+        {
+          id: 'ex-v1-1',
+          exerciseId: 'thought-record',
+          answers: {
+            distortionIds: ['jumping-to-conclusions', 'magnification-catastrophizing'],
+          },
+          summary: {
+            initialThought: 'Mình sắp trượt môn rồi',
+            distortionIds: ['jumping-to-conclusions', 'magnification-catastrophizing'],
+          },
+          createdAt: '2026-11-18T09:00:00Z',
+          updatedAt: '2026-11-18T09:00:00Z',
+        },
+      ],
+      exerciseDrafts: {},
+      consultPosts: [],
+      appointments: [],
+      mosaicTiles: [
+        {
+          id: 'custom-m1',
+          colorHex: '#F2C94C',
+          emotionLabel: 'Vui vẻ',
+          message: 'Giữ lại ô màu M1',
+          hugs: 3,
+          createdAt: '2026-12-20T09:00:00Z',
+        },
+      ],
+    });
+
+    expect(migrated.version).toBe(2);
+    expect(migrated.moodCheckins).toHaveLength(2);
+    expect(migrated.moodCheckins[0]?.plutchik?.primaryBranch).toBe('fear');
+    expect(migrated.moodCheckins[0]?.intensity).toBe(4);
+    expect(migrated.moodCheckins[1]?.plutchik?.primaryBranch).toBe('joy');
+    expect(migrated.exerciseEntries).toHaveLength(1);
+    expect(migrated.exerciseEntries[0]?.summary.distortionIds).toEqual([
+      'mind-reading',
+      'catastrophizing',
+    ]);
+    expect(migrated.mosaicTiles?.[0]?.id).toBe('custom-m1');
   });
 
   it('falls back to in-memory storage when localStorage throws', () => {

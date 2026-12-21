@@ -18,6 +18,7 @@ export function EmotionIcon({
   const renderGlyph = () => {
     switch (emotion) {
       case 'peaceful':
+      case 'trust':
         return (
           <>
             <circle cx="16" cy="16" r="12" stroke="currentColor" strokeWidth="1.6" />
@@ -27,6 +28,7 @@ export function EmotionIcon({
           </>
         );
       case 'joyful':
+      case 'joy':
         return (
           <>
             <circle cx="16" cy="16" r="12" stroke="currentColor" strokeWidth="1.6" />
@@ -36,6 +38,8 @@ export function EmotionIcon({
           </>
         );
       case 'anxious':
+      case 'stressed':
+      case 'fear':
         return (
           <>
             <circle cx="16" cy="16" r="12" stroke="currentColor" strokeWidth="1.6" />
@@ -44,18 +48,8 @@ export function EmotionIcon({
             <path d="M11 20C12.2 18.8 13.5 20.5 14.8 19.3C16 18.2 17.2 20.5 18.5 19.3C19.6 18.3 20.4 19.5 21 19.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </>
         );
-      case 'stressed':
-        return (
-          <>
-            <circle cx="16" cy="16" r="12" stroke="currentColor" strokeWidth="1.6" />
-            <path d="M10.5 12.2L13.8 13.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-            <path d="M21.5 12.2L18.2 13.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-            <circle cx="12" cy="15" r="1.1" fill="currentColor" />
-            <circle cx="20" cy="15" r="1.1" fill="currentColor" />
-            <path d="M12 20H20" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-          </>
-        );
       case 'sad':
+      case 'sadness':
         return (
           <>
             <circle cx="16" cy="16" r="12" stroke="currentColor" strokeWidth="1.6" />
@@ -65,6 +59,7 @@ export function EmotionIcon({
           </>
         );
       case 'angry':
+      case 'anger':
         return (
           <>
             <circle cx="16" cy="16" r="12" stroke="currentColor" strokeWidth="1.6" />
@@ -76,6 +71,7 @@ export function EmotionIcon({
           </>
         );
       case 'tired':
+      case 'disgust':
         return (
           <>
             <circle cx="16" cy="16" r="12" stroke="currentColor" strokeWidth="1.6" />
@@ -85,12 +81,23 @@ export function EmotionIcon({
           </>
         );
       case 'confused':
+      case 'surprise':
         return (
           <>
             <circle cx="16" cy="16" r="12" stroke="currentColor" strokeWidth="1.6" />
-            <circle cx="12" cy="14" r="1.1" fill="currentColor" />
-            <circle cx="20" cy="13.5" r="1.1" fill="currentColor" />
-            <path d="M12 20C14 19 17.5 20.5 20 18.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            <circle cx="12" cy="13" r="1.2" fill="currentColor" />
+            <circle cx="20" cy="13" r="1.2" fill="currentColor" />
+            <circle cx="16" cy="19.5" r="2.1" stroke="currentColor" strokeWidth="1.6" />
+          </>
+        );
+      case 'anticipation':
+        return (
+          <>
+            <circle cx="16" cy="16" r="12" stroke="currentColor" strokeWidth="1.6" />
+            <circle cx="12" cy="13.5" r="1.2" fill="currentColor" />
+            <circle cx="20" cy="13.5" r="1.2" fill="currentColor" />
+            <path d="M12 18.8C13.5 20.2 18.5 20.2 20 18.8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            <path d="M16 2.5V5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </>
         );
     }

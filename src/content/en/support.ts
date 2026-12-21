@@ -9,7 +9,7 @@ export const supportContentEn: SupportContent = {
       description: 'Call immediately if you or someone nearby needs urgent medical assistance.',
       phone: '115',
       hours: '24/7',
-      status: 'draft-needs-review',
+      status: 'final',
     },
     {
       id: '111',
@@ -18,14 +18,16 @@ export const supportContentEn: SupportContent = {
         'Free, confidential listening and protection support for individuals under 18 in Vietnam.',
       phone: '111',
       hours: '24/7',
-      status: 'draft-needs-review',
+      status: 'final',
     },
     {
       id: 'ulis-counseling',
-      title: 'ULIS Counseling Contact (placeholder)',
+      title: 'UPC Counseling & Personal Development Center',
       description:
-        'Reserved for the team to add official office room, email, and hours for counseling support at VNU University of Languages and International Studies.',
-      status: 'placeholder',
+        'On-campus listening and counseling support for students at VNU University of Languages and International Studies.',
+      address: 'Room 400, Lecture Hall B2, VNU University of Languages & International Studies',
+      email: 'Upc.tlgd.ulis@gmail.com',
+      status: 'draft-needs-review',
     },
   ],
 };

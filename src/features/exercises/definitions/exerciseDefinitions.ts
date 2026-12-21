@@ -10,6 +10,7 @@ import type {
   ExerciseId,
   ExerciseSummary,
 } from '@/types/domain';
+import { mapLegacyEmotionToPlutchik } from '@/utils/plutchik';
 
 export type ExerciseStepType =
   | 'intro'
@@ -18,6 +19,10 @@ export type ExerciseStepType =
   | 'choice-multi'
   | 'scale'
   | 'emotion'
+  | 'distortions-4tabs-single'
+  | 'distortions-4tabs-multi'
+  | 'emotion-branch-detail'
+  | 'post-reframe'
   | 'review';
 
 export interface ExerciseStepDefinition {
@@ -47,6 +52,9 @@ export interface ExerciseStepDefinition {
   maxChoiceError?: string;
   showSelectedQuestions?: boolean;
   dynamicDistortionReflection?: boolean;
+  showContextChips?: boolean;
+  showThoughtStarters?: boolean;
+  showReframingFrames?: boolean;
 }
 
 export interface ExerciseDefinition {
@@ -78,6 +86,7 @@ export function getExerciseDefinition(
             example: tr.situation.example,
             minLength: 10,
             maxLength: 500,
+            showContextChips: true,
           },
           {
             id: 'thoughtEmotion',
@@ -93,28 +102,22 @@ export function getExerciseDefinition(
             example: tr.thoughtEmotion.example,
             minLength: 10,
             maxLength: 400,
+            showThoughtStarters: true,
           },
           {
             id: 'distortions',
-            type: 'choice-multi',
+            type: 'distortions-4tabs-multi',
             answerKey: 'distortionIds',
             title: tr.distortions.title,
             instruction: tr.distortions.instruction,
             example: tr.distortions.example,
             requiredChoice: true,
-            options: [
-              ...distortions.map((d) => ({
-                value: d.id,
-                label: d.name,
-                description: d.description,
-                example: d.example,
-              })),
-              {
-                value: 'unsure',
-                label: tr.distortions.unsureLabel,
-                description: tr.distortions.unsureDescription,
-              },
-            ],
+            options: distortions.map((d) => ({
+              value: d.id,
+              label: d.name,
+              description: d.description,
+              example: d.example,
+            })),
           },
           {
             id: 'evidence',
@@ -133,7 +136,7 @@ export function getExerciseDefinition(
           },
           {
             id: 'reframe',
-            type: 'scale',
+            type: 'post-reframe',
             answerKey: 'balancedThought',
             scaleKey: 'emotionAfter',
             title: tr.reframe.title,
@@ -145,6 +148,7 @@ export function getExerciseDefinition(
             example: tr.reframe.example,
             minLength: 10,
             maxLength: 500,
+            showReframingFrames: true,
           },
         ],
       };
@@ -166,28 +170,23 @@ export function getExerciseDefinition(
             example: ds.thought.example,
             minLength: 10,
             maxLength: 400,
+            showContextChips: true,
+            showThoughtStarters: true,
           },
           {
             id: 'pickDistortion',
-            type: 'choice-single',
+            type: 'distortions-4tabs-single',
             answerKey: 'distortionId',
             title: ds.pickDistortion.title,
             instruction: ds.pickDistortion.instruction,
             example: ds.pickDistortion.example,
             requiredChoice: true,
-            options: [
-              ...distortions.map((d) => ({
-                value: d.id,
-                label: d.name,
-                description: d.description,
-                example: d.example,
-              })),
-              {
-                value: 'unsure',
-                label: ds.pickDistortion.unsureLabel,
-                description: ds.pickDistortion.unsureDescription,
-              },
-            ],
+            options: distortions.map((d) => ({
+              value: d.id,
+              label: d.name,
+              description: d.description,
+              example: d.example,
+            })),
           },
           {
             id: 'reflect',
@@ -224,6 +223,7 @@ export function getExerciseDefinition(
             example: rf.steps.thought.example,
             minLength: 10,
             maxLength: 400,
+            showThoughtStarters: true,
           },
           {
             id: 'pickQuestions',
@@ -254,10 +254,11 @@ export function getExerciseDefinition(
             minLength: 10,
             maxLength: 500,
             showSelectedQuestions: true,
+            showReframingFrames: true,
           },
           {
             id: 'afterIntensity',
-            type: 'scale',
+            type: 'post-reframe',
             answerKey: 'emotionAfter',
             scaleKey: 'emotionAfter',
             title: rf.steps.afterIntensity.title,
@@ -282,15 +283,22 @@ export function getExerciseDefinition(
             instruction: ea.steps.group.instruction,
             example: ea.steps.group.example,
             requiredChoice: true,
-            options: ea.groups.map((g) => ({
-              value: g.id,
-              label: g.label,
-              description: g.description,
-            })),
+            options: [
+              ...ea.groups.map((g) => ({
+                value: g.id,
+                label: g.label,
+                description: g.description,
+              })),
+              {
+                value: ea.otherOption.id,
+                label: ea.otherOption.label,
+                description: ea.otherOption.description,
+              },
+            ],
           },
           {
             id: 'words',
-            type: 'choice-multi',
+            type: 'emotion-branch-detail',
             answerKey: 'emotionWords',
             title: ea.steps.words.title,
             instruction: ea.steps.words.instruction,
@@ -322,6 +330,7 @@ export function getExerciseDefinition(
             example: ea.steps.context.example,
             minLength: 10,
             maxLength: 400,
+            showContextChips: true,
           },
         ],
       };
@@ -347,10 +356,14 @@ export function buildExerciseSummary(
     typeof answers.emotionBefore === 'object' &&
     !Array.isArray(answers.emotionBefore)
   ) {
-    emotionBefore = answers.emotionBefore;
+    const raw = answers.emotionBefore;
+    emotionBefore = {
+      ...raw,
+      plutchik: raw.plutchik ?? mapLegacyEmotionToPlutchik(raw.emotion, raw.intensity),
+    };
   } else if (typeof answers.emotionBeforeIntensity === 'number') {
     emotionBefore = {
-      emotion: 'stressed',
+      emotion: 'fear',
       intensity: answers.emotionBeforeIntensity as EmotionStepValue['intensity'],
     };
   }
@@ -370,6 +383,11 @@ export function buildExerciseSummary(
   const bodySensations = Array.isArray(answers.bodySensations)
     ? answers.bodySensations
     : undefined;
+  const postEmotions = Array.isArray(answers.postEmotions) ? answers.postEmotions : undefined;
+  const postEmotionCustom =
+    typeof answers.postEmotionCustom === 'string' && answers.postEmotionCustom.trim()
+      ? answers.postEmotionCustom.trim()
+      : undefined;
 
   let summarySentence: string | undefined;
   if (exerciseId === 'emotion-awareness' && emotionWords && emotionWords.length > 0) {
@@ -390,6 +408,8 @@ export function buildExerciseSummary(
     emotionGroup,
     emotionWords,
     bodySensations,
+    postEmotions,
+    postEmotionCustom,
     summarySentence,
   };
 }

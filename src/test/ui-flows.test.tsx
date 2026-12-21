@@ -17,6 +17,8 @@ describe('end-to-end UI flows across P0 and P1 pages', () => {
     clearAllUserDataInStorage();
     // Reset onboarding so we also verify first-visit onboarding dialog
     window.localStorage.removeItem('hoa-demo:v1');
+    window.localStorage.removeItem('hoa-demo:v2');
+    window.sessionStorage.setItem('hoa:splash-seen:v1', '1');
     changeAppLanguage('vi');
     window.location.hash = '#/';
 
@@ -47,18 +49,23 @@ describe('end-to-end UI flows across P0 and P1 pages', () => {
     render(<App />);
 
     // 1. Navigate to Check-in directly without an interrupting first-visit modal
-    const checkinCta = await screen.findByRole('link', { name: /Check-in hôm nay|Cập nhật check-in/ });
+    const checkinCta = await screen.findByRole(
+      'link',
+      { name: /Check-in hôm nay|Cập nhật check-in/ },
+      { timeout: 4000 }
+    );
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     fireEvent.click(checkinCta);
     expect(await screen.findByRole('heading', { name: 'Check-in cảm xúc hôm nay' })).toBeInTheDocument();
 
     // Validation when no emotion chosen
     fireEvent.click(screen.getByRole('button', { name: 'Lưu check-in hôm nay' }));
-    expect(await screen.findByText('Bạn hãy chọn một cảm xúc trước khi lưu nhé.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Bạn hãy chọn một cảm xúc trên bánh xe trước khi lưu nhé.')
+    ).toBeInTheDocument();
 
-    // Select emotion + intensity + note and save
-    fireEvent.click(screen.getByLabelText('Lo lắng', { selector: 'input' }));
-    fireEvent.click(screen.getByLabelText('4 — Khá rõ', { selector: 'input' }));
+    // Select Plutchik emotion + intensity + note and save
+    fireEvent.click(screen.getByRole('button', { name: /Sợ hãi — Nhẹ · E sợ/ }));
     fireEvent.change(screen.getByLabelText(/Vài dòng ghi chú nếu muốn/), {
       target: { value: 'Hơi hồi hộp trước buổi thuyết trình tiếng Anh.' },
     });
@@ -71,8 +78,11 @@ describe('end-to-end UI flows across P0 and P1 pages', () => {
     const startButtons = screen.getAllByRole('link', { name: 'Bắt đầu bài tập' });
     fireEvent.click(startButtons[0]!);
 
-    expect(await screen.findByText('1. Tình huống vừa xảy ra')).toBeInTheDocument();
-    // Gentle min-length check
+    expect(
+      await screen.findByText('1. Chuyện gì vừa xảy ra khiến bạn bận tâm?')
+    ).toBeInTheDocument();
+    // Auto-filled note from Check-in is already present; test min-length check when cleared
+    fireEvent.change(screen.getByLabelText(/Tình huống/), { target: { value: '' } });
     fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
     expect(await screen.findByText(/ít nhất 10 ký tự/)).toBeInTheDocument();
 
@@ -82,15 +92,21 @@ describe('end-to-end UI flows across P0 and P1 pages', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
 
     // Step 2: Thought + Emotion
-    expect(await screen.findByText('2. Suy nghĩ tự động và cảm xúc')).toBeInTheDocument();
+    expect(
+      await screen.findByText('2. Cảm xúc & Suy nghĩ xuất hiện trong bạn lúc đó là gì?')
+    ).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/Điều thoáng qua trong đầu mình/), {
       target: { value: 'Mình chắc chắn sẽ quên hết từ vựng và làm hỏng bài nói.' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
 
-    // Step 3: Distortions
-    expect(await screen.findByText('3. Nhận diện sai lệch nhận thức')).toBeInTheDocument();
-    fireEvent.click(screen.getByLabelText(/Phóng đại hoặc coi nhẹ/, { selector: 'input' }));
+    // Step 3: Distortions (4 tabs)
+    expect(
+      await screen.findByText('3. Suy nghĩ trên có mang nét sai lệch nhận thức nào không?')
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /Tuyệt đối & Bẫy cảm xúc/ }));
+    const selectPatternButtons = screen.getAllByRole('button', { name: 'Chọn kiểu này' });
+    fireEvent.click(selectPatternButtons[selectPatternButtons.length - 1]!);
     fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
 
     // Step 4: Evidence
@@ -101,8 +117,10 @@ describe('end-to-end UI flows across P0 and P1 pages', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
 
-    // Step 5: Balanced thought
-    expect(await screen.findByText('5. Viết lại suy nghĩ cân bằng hơn')).toBeInTheDocument();
+    // Step 5: Balanced thought + Tone Shift
+    expect(
+      await screen.findByText('5. Viết lại suy nghĩ cân bằng & Cảm nhận sự thay đổi')
+    ).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/Suy nghĩ cân bằng hơn/), {
       target: { value: 'Có thể mình hơi run lúc mở đầu, nhưng mình vẫn truyền đạt được ý chính.' },
     });
@@ -255,22 +273,21 @@ describe('end-to-end UI flows across P0 and P1 pages', () => {
     render(<App />);
 
     expect(
-      await screen.findByRole('heading', { name: '1. Chọn nhóm cảm xúc gần với bạn nhất' })
+      await screen.findByRole('heading', { name: '1. Chọn nhánh cảm xúc gần với bạn nhất' })
     ).toBeInTheDocument();
 
-    // Select emotion group in Step 1 (previously broken by stale closure state overwrite)
-    const groupRadio = screen.getByRole('radio', { name: /Lo âu \/ Bồn chồn/ });
+    // Select Plutchik emotion branch in Step 1
+    const groupRadio = screen.getByRole('radio', { name: /Sợ hãi/ });
     fireEvent.click(groupRadio);
     expect(groupRadio).toBeChecked();
 
     fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
 
-    // Step 2 should display words matching the selected emotion group
+    // Step 2 should display 3 intensity levels matching the selected Plutchik branch
     expect(
-      await screen.findByRole('heading', { name: '2. Gọi tên cụ thể hơn' })
+      await screen.findByRole('heading', { name: '2. Gọi tên cường độ hoặc vẽ lại cảm xúc' })
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('checkbox', { name: /Hồi hộp/ }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /Áp lực/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Nhẹ · E sợ/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
 
     // Step 3: body sensations

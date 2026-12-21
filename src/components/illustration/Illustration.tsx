@@ -1,10 +1,18 @@
 import { useState } from 'react';
+import coverBack from '@/assets/brand/cover-back.webp';
+import coverFrontBoy from '@/assets/brand/cover-front-boy.webp';
+import coverFrontGirl from '@/assets/brand/cover-front-girl.webp';
+import heartGlow from '@/assets/brand/heart-glow.webp';
+import hoaCover from '@/assets/brand/hoa-cover.webp';
 
 export type IllustrationName =
   | 'notebook-desk'
   | 'checkin-calm'
   | 'writing-steps'
-  | 'consult-corner';
+  | 'consult-corner'
+  | 'cover-girl'
+  | 'cover-boy'
+  | 'cover-back';
 
 export interface IllustrationProps {
   name: IllustrationName;
@@ -13,11 +21,15 @@ export interface IllustrationProps {
   className?: string;
 }
 
-/**
- * Bản đồ đường dẫn ảnh thật khi nhóm chép tệp vào src/assets/illustrations/.
- * Hiện tại để rỗng để hiển thị khung giữ chỗ trung tính đúng tỷ lệ.
- */
-const ILLUSTRATION_SOURCES: Partial<Record<IllustrationName, string>> = {};
+const ILLUSTRATION_SOURCES: Partial<Record<IllustrationName, string>> = {
+  'notebook-desk': hoaCover,
+  'checkin-calm': heartGlow,
+  'writing-steps': coverFrontGirl,
+  'consult-corner': coverFrontBoy,
+  'cover-girl': coverFrontGirl,
+  'cover-boy': coverFrontBoy,
+  'cover-back': coverBack,
+};
 
 const aspectClasses: Record<NonNullable<IllustrationProps['aspect']>, string> = {
   '4/3': 'aspect-[4/3]',
@@ -36,7 +48,7 @@ export function Illustration({
 
   if (src && !hasError) {
     return (
-      <figure className={`overflow-hidden rounded-md border border-border-subtle bg-sand ${className}`}>
+      <figure className={`overflow-hidden rounded-md border border-border-subtle bg-navy shadow-soft ${className}`}>
         <img
           src={src}
           alt={alt}

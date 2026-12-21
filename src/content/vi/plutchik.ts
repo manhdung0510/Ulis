@@ -1,0 +1,298 @@
+import type {
+  ContentStatus,
+  PlutchikBranchId,
+  PlutchikDyadId,
+  PlutchikLevel,
+} from '@/types/domain';
+
+export interface PlutchikLevelDetail {
+  level: PlutchikLevel;
+  label: string;
+  intensityTitle: string;
+  bodyCue: string;
+}
+
+export interface PlutchikBranchInfo {
+  id: PlutchikBranchId;
+  name: string;
+  shortHint: string;
+  levels: Record<PlutchikLevel, PlutchikLevelDetail>;
+}
+
+export interface PlutchikDyadInfo {
+  id: PlutchikDyadId;
+  name: string;
+  pairLabel: string;
+  description: string;
+}
+
+export interface PlutchikContent {
+  status: ContentStatus;
+  branches: Record<PlutchikBranchId, PlutchikBranchInfo>;
+  dyads: Record<PlutchikDyadId, PlutchikDyadInfo>;
+  triggerChips: string[];
+}
+
+export const plutchikContentVi: PlutchikContent = {
+  status: 'final',
+  branches: {
+    joy: {
+      id: 'joy',
+      name: 'Vui vẻ',
+      shortHint: 'Tích cực, phấn chấn, mỉm cười, muốn chia sẻ',
+      levels: {
+        1: {
+          level: 1,
+          label: 'Thư thái',
+          intensityTitle: 'Nhẹ · Thư thái',
+          bodyCue: 'Cảm giác nhẹ nhõm, thoải mái, cơ thể thả lỏng, nhịp thở ổn định, tâm trí dịu lại.',
+        },
+        2: {
+          level: 2,
+          label: 'Vui vẻ',
+          intensityTitle: 'Vừa · Vui vẻ',
+          bodyCue: 'Tâm trạng tích cực, phấn chấn, dễ mỉm cười, nói chuyện cởi mở và muốn chia sẻ.',
+        },
+        3: {
+          level: 3,
+          label: 'Ngất ngây',
+          intensityTitle: 'Mạnh · Ngất ngây',
+          bodyCue: 'Cảm giác lâng lâng, tim đập nhanh vì hào hứng, phấn khích tột độ hoặc xúc động.',
+        },
+      },
+    },
+    trust: {
+      id: 'trust',
+      name: 'Tin tưởng',
+      shortHint: 'An tâm, cởi mở, không đề phòng',
+      levels: {
+        1: {
+          level: 1,
+          label: 'Chấp nhận',
+          intensityTitle: 'Nhẹ · Chấp nhận',
+          bodyCue: 'Cởi mở, không đề phòng, sẵn sàng lắng nghe và để mọi thứ diễn ra tự nhiên.',
+        },
+        2: {
+          level: 2,
+          label: 'Tin tưởng',
+          intensityTitle: 'Vừa · Tin tưởng',
+          bodyCue: 'Cảm thấy an tâm khi ở bên cạnh, sẵn sàng chia sẻ và dựa vào sự nâng đỡ.',
+        },
+        3: {
+          level: 3,
+          label: 'Ngưỡng mộ',
+          intensityTitle: 'Mạnh · Ngưỡng mộ',
+          bodyCue: 'Kính trọng, khâm phục và cảm thấy được truyền cảm hứng mạnh mẽ.',
+        },
+      },
+    },
+    fear: {
+      id: 'fear',
+      name: 'Sợ hãi',
+      shortHint: 'Bất an, lo lắng, bồn chồn, tim đập nhanh',
+      levels: {
+        1: {
+          level: 1,
+          label: 'E sợ',
+          intensityTitle: 'Nhẹ · E sợ',
+          bodyCue: 'Dè chừng, lo ngại, ngập ngừng trước khi hành động, có thể hơi thắt nhẹ vùng bụng.',
+        },
+        2: {
+          level: 2,
+          label: 'Sợ hãi',
+          intensityTitle: 'Vừa · Sợ hãi',
+          bodyCue: 'Bất an, lo lắng, bồn chồn, ra mồ hôi tay, tim đập nhanh và khó tập trung.',
+        },
+        3: {
+          level: 3,
+          label: 'Khiếp đảm',
+          intensityTitle: 'Mạnh · Khiếp đảm',
+          bodyCue: 'Tim đập dồn dập, cơ thể căng cứng, thở gấp, đầu óc trống rỗng và muốn né tránh ngay.',
+        },
+      },
+    },
+    surprise: {
+      id: 'surprise',
+      name: 'Bất ngờ',
+      shortHint: 'Ngạc nhiên, mở to mắt, tò mò',
+      levels: {
+        1: {
+          level: 1,
+          label: 'Bị lôi cuốn',
+          intensityTitle: 'Nhẹ · Bị lôi cuốn',
+          bodyCue: 'Bị thu hút sự chú ý, tò mò và để tâm nhiều hơn vào điều vừa diễn ra.',
+        },
+        2: {
+          level: 2,
+          label: 'Bất ngờ',
+          intensityTitle: 'Vừa · Bất ngờ',
+          bodyCue: 'Ngạc nhiên, mở to mắt, muốn đặt câu hỏi hoặc tìm hiểu thêm ngay lập tức.',
+        },
+        3: {
+          level: 3,
+          label: 'Kinh ngạc',
+          intensityTitle: 'Mạnh · Kinh ngạc',
+          bodyCue: 'Sững sờ trong giây lát, phản ứng chậm lại và tạm thời chưa thốt nên lời.',
+        },
+      },
+    },
+    sadness: {
+      id: 'sadness',
+      name: 'Buồn bã',
+      shortHint: 'Hụt hẫng, ít nói, muốn ở một mình',
+      levels: {
+        1: {
+          level: 1,
+          label: 'Trầm ngâm',
+          intensityTitle: 'Nhẹ · Trầm ngâm',
+          bodyCue: 'Suy tư, lặng lẽ, có nhiều dòng suy nghĩ nội tâm cần khoảng trống riêng.',
+        },
+        2: {
+          level: 2,
+          label: 'Buồn bã',
+          intensityTitle: 'Vừa · Buồn bã',
+          bodyCue: 'Hụt hẫng, ít nói hơn thường ngày, muốn ở một mình hoặc cần được an ủi nhẹ nhàng.',
+        },
+        3: {
+          level: 3,
+          label: 'Đau khổ',
+          intensityTitle: 'Mạnh · Đau khổ',
+          bodyCue: 'Nỗi buồn sâu sắc, dễ nghẹn ngào, thu mình và khó tập trung vào việc xung quanh.',
+        },
+      },
+    },
+    disgust: {
+      id: 'disgust',
+      name: 'Chán ghét',
+      shortHint: 'Uể oải, nhăn mặt, muốn giữ khoảng cách',
+      levels: {
+        1: {
+          level: 1,
+          label: 'Chán nản',
+          intensityTitle: 'Nhẹ · Chán nản',
+          bodyCue: 'Uể oải, giảm hứng thú, hay thở dài và thiếu động lực bắt đầu công việc.',
+        },
+        2: {
+          level: 2,
+          label: 'Chán ghét',
+          intensityTitle: 'Vừa · Chán ghét',
+          bodyCue: 'Cau mày, không có thiện cảm và muốn giữ khoảng cách rõ rệt.',
+        },
+        3: {
+          level: 3,
+          label: 'Ghê tởm',
+          intensityTitle: 'Mạnh · Ghê tởm',
+          bodyCue: 'Khó chịu dội ngược, rùng mình và muốn lập tức né xa nguồn gây khó chịu.',
+        },
+      },
+    },
+    anger: {
+      id: 'anger',
+      name: 'Giận dữ',
+      shortHint: 'Nóng mặt, bực bội, cau mày, căng thẳng',
+      levels: {
+        1: {
+          level: 1,
+          label: 'Bực bội',
+          intensityTitle: 'Nhẹ · Bực bội',
+          bodyCue: 'Cáu kỉnh, khó chịu, cau mày nhẹ và dễ mất kiên nhẫn với các chi tiết nhỏ.',
+        },
+        2: {
+          level: 2,
+          label: 'Giận dữ',
+          intensityTitle: 'Vừa · Giận dữ',
+          bodyCue: 'Nóng mặt, bất bình, giọng điệu căng thẳng và dễ phản ứng gắt hơn thường ngày.',
+        },
+        3: {
+          level: 3,
+          label: 'Thịnh nộ',
+          intensityTitle: 'Mạnh · Thịnh nộ',
+          bodyCue: 'Cơ thể căng cứng, siết chặt hàm hoặc nắm tay, khó kiềm chế lời nói lúc tức thì.',
+        },
+      },
+    },
+    anticipation: {
+      id: 'anticipation',
+      name: 'Mong đợi',
+      shortHint: 'Háo hức, kỳ vọng, quan tâm, chuẩn bị',
+      levels: {
+        1: {
+          level: 1,
+          label: 'Hứng thú',
+          intensityTitle: 'Nhẹ · Hứng thú',
+          bodyCue: 'Tò mò, quan tâm, chủ động đặt câu hỏi và muốn khám phá thêm thông tin.',
+        },
+        2: {
+          level: 2,
+          label: 'Mong đợi',
+          intensityTitle: 'Vừa · Mong đợi',
+          bodyCue: 'Háo hức, hồi hộp nhẹ, liên tục nghĩ đến kế hoạch hoặc kết quả phía trước.',
+        },
+        3: {
+          level: 3,
+          label: 'Cảnh giác',
+          intensityTitle: 'Mạnh · Cảnh giác',
+          bodyCue: 'Tập trung cao độ, quan sát kỹ rủi ro xung quanh và khó thư giãn hoàn toàn.',
+        },
+      },
+    },
+  },
+  dyads: {
+    optimism: {
+      id: 'optimism',
+      name: 'Lạc quan',
+      pairLabel: 'Vui vẻ + Mong đợi',
+      description: 'Cảm giác háo hức tích cực và tin rằng điều phía trước sẽ mở ra hướng tốt.',
+    },
+    love: {
+      id: 'love',
+      name: 'Yêu mến',
+      pairLabel: 'Vui vẻ + Tin tưởng',
+      description: 'Sự ấm áp, trân trọng và an tâm khi kết nối với người khác hoặc chính mình.',
+    },
+    submission: {
+      id: 'submission',
+      name: 'Quy phục',
+      pairLabel: 'Tin tưởng + Sợ hãi',
+      description: 'Vừa muốn tin theo/làm vừa lòng, vừa e ngại sai sót hoặc sợ mất an toàn.',
+    },
+    awe: {
+      id: 'awe',
+      name: 'Kính sợ',
+      pairLabel: 'Sợ hãi + Bất ngờ',
+      description: 'Choáng ngợp trước một điều quá lớn hoặc thay đổi bất ngờ khiến bạn thấy nhỏ bé.',
+    },
+    disapproval: {
+      id: 'disapproval',
+      name: 'Chối bỏ',
+      pairLabel: 'Bất ngờ + Buồn bã',
+      description: 'Cảm giác hụt hẫng, bất ngờ trước một thực tế chưa như kỳ vọng nên khó chấp nhận.',
+    },
+    remorse: {
+      id: 'remorse',
+      name: 'Hối hận',
+      pairLabel: 'Buồn bã + Chán ghét',
+      description: 'Tiếc nuối kèm cảm giác tự trách bản thân sau một chuyện đã qua.',
+    },
+    contempt: {
+      id: 'contempt',
+      name: 'Khinh thường',
+      pairLabel: 'Chán ghét + Giận dữ',
+      description: 'Cảm giác bực bội pha lẫn chán nản và muốn gạt bỏ hoàn toàn đối tượng gây khó chịu.',
+    },
+    aggressiveness: {
+      id: 'aggressiveness',
+      name: 'Hiếu thắng',
+      pairLabel: 'Giận dữ + Mong đợi',
+      description: 'Trạng thái căng mình muốn lao vào đối đầu hoặc quyết liệt chứng tỏ ngay lập tức.',
+    },
+  },
+  triggerChips: [
+    'Nói tiếng Anh trên lớp',
+    'Deadline bài tập nhóm',
+    'Điểm thi giữa kỳ',
+    'Xung đột bạn bè',
+    'Kỳ vọng gia đình',
+    'Kiệt sức cuối ngày',
+  ],
+};

@@ -56,8 +56,13 @@ export const journalService: IJournalService = {
         ...prev,
         exerciseEntries: [entry, ...prev.exerciseEntries],
         exerciseDrafts: nextDrafts,
+        waterDrops: (prev.waterDrops ?? 0) + 1,
       };
     });
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('hoa:garden-updated'));
+    }
 
     return entry;
   },

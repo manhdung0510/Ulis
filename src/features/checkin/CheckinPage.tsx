@@ -1,33 +1,35 @@
 import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { buttonClasses } from '@/components/ui/buttonStyles';
 import { Card } from '@/components/ui/Card';
-import { ArrowRightIcon, CheckIcon, ClockIcon } from '@/components/ui/Icons';
+import { ArrowRightIcon, ClockIcon } from '@/components/ui/Icons';
 import { TextArea } from '@/components/ui/TextArea';
 import { Tag } from '@/components/ui/Tag';
 import { useToast } from '@/components/ui/useToast';
 import { EmotionIcon } from '@/components/illustration/EmotionIcons';
+import { PlutchikWheel } from '@/components/checkin/PlutchikWheel';
 import { checkinContentVi } from '@/content/vi/checkin';
 import { checkinContentEn } from '@/content/en/checkin';
 import { exercisesMetaVi } from '@/content/vi/exercisesMeta';
 import { exercisesMetaEn } from '@/content/en/exercisesMeta';
+import { plutchikContentEn } from '@/content/en/plutchik';
+import { plutchikContentVi } from '@/content/vi/plutchik';
 import { getSuggestedExercisesForEmotion, moodService } from '@/services/moodService';
 import { addDaysDateKey, formatDisplayDate, formatShortDay } from '@/utils/date';
-import type { AppLanguage, EmotionId, IntensityLevel, MoodCheckin } from '@/types/domain';
-
-const INTENSITY_LEVELS: IntensityLevel[] = [1, 2, 3, 4, 5];
+import { mapLegacyEmotionToPlutchik, plutchikLevelToIntensity } from '@/utils/plutchik';
+import type { AppLanguage, MoodCheckin, PlutchikSelection } from '@/types/domain';
 
 export default function CheckinPage() {
   const { t, i18n } = useTranslation();
   const { showToast } = useToast();
   const lang: AppLanguage = i18n.language === 'en' ? 'en' : 'vi';
   const checkinContent = lang === 'en' ? checkinContentEn : checkinContentVi;
+  const plutchikContent = lang === 'en' ? plutchikContentEn : plutchikContentVi;
   const exercisesMeta = lang === 'en' ? exercisesMetaEn : exercisesMetaVi;
 
-  const emotionGroupId = useId();
-  const intensityGroupId = useId();
   const emotionErrorId = useId();
 
   const [loading, setLoading] = useState(true);
@@ -37,8 +39,8 @@ export default function CheckinPage() {
   const [isEditing, setIsEditing] = useState(true);
   const [hideSuggestions, setHideSuggestions] = useState(false);
 
-  const [selectedEmotion, setSelectedEmotion] = useState<EmotionId | null>(null);
-  const [intensity, setIntensity] = useState<IntensityLevel>(3);
+  const [plutchik, setPlutchik] = useState<PlutchikSelection | null>(null);
+  const [selectedTrigger, setSelectedTrigger] = useState<string>('');
   const [note, setNote] = useState('');
   const [emotionError, setEmotionError] = useState('');
 
@@ -52,13 +54,14 @@ export default function CheckinPage() {
       setTodayRecord(today);
       setRecentRecords(recent);
       if (today) {
-        setSelectedEmotion(today.emotion);
-        setIntensity(today.intensity);
+        const mapped = today.plutchik ?? mapLegacyEmotionToPlutchik(today.emotion, today.intensity);
+        setPlutchik(mapped);
+        setSelectedTrigger(mapped.trigger ?? '');
         setNote(today.note ?? '');
         setIsEditing(false);
       } else {
-        setSelectedEmotion(null);
-        setIntensity(3);
+        setPlutchik(null);
+        setSelectedTrigger('');
         setNote('');
         setIsEditing(true);
       }
@@ -72,8 +75,8 @@ export default function CheckinPage() {
     const handleReset = () => {
       setTodayRecord(null);
       setRecentRecords([]);
-      setSelectedEmotion(null);
-      setIntensity(3);
+      setPlutchik(null);
+      setSelectedTrigger('');
       setNote('');
       setEmotionError('');
       setIsEditing(true);
@@ -87,16 +90,21 @@ export default function CheckinPage() {
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!selectedEmotion) {
+    if (!plutchik) {
       setEmotionError(t('checkin.selectEmotionError'));
       return;
     }
     setEmotionError('');
     setSaving(true);
     try {
+      const finalPlutchik: PlutchikSelection = {
+        ...plutchik,
+        ...(selectedTrigger.trim() ? { trigger: selectedTrigger.trim() } : {}),
+      };
       const saved = await moodService.saveToday({
-        emotion: selectedEmotion,
-        intensity,
+        emotion: finalPlutchik.primaryBranch,
+        intensity: plutchikLevelToIntensity(finalPlutchik.level),
+        plutchik: finalPlutchik,
         note,
       });
       const recent = await moodService.getRecent(7);
@@ -112,8 +120,11 @@ export default function CheckinPage() {
 
   const handleStartEdit = () => {
     if (todayRecord) {
-      setSelectedEmotion(todayRecord.emotion);
-      setIntensity(todayRecord.intensity);
+      const mapped =
+        todayRecord.plutchik ??
+        mapLegacyEmotionToPlutchik(todayRecord.emotion, todayRecord.intensity);
+      setPlutchik(mapped);
+      setSelectedTrigger(mapped.trigger ?? '');
       setNote(todayRecord.note ?? '');
     }
     setIsEditing(true);
@@ -131,6 +142,11 @@ export default function CheckinPage() {
   });
 
   const activeResult = !isEditing && todayRecord ? todayRecord : null;
+  const activePlutchik = activeResult
+    ? activeResult.plutchik ?? mapLegacyEmotionToPlutchik(activeResult.emotion, activeResult.intensity)
+    : null;
+  const activeDyad = activePlutchik?.dyadId ? plutchikContent.dyads[activePlutchik.dyadId] : null;
+
   const suggestedExercises = activeResult
     ? getSuggestedExercisesForEmotion(activeResult.emotion)
     : [];
@@ -153,24 +169,32 @@ export default function CheckinPage() {
                 {t('common.loading')}
               </p>
             </Card>
-          ) : activeResult ? (
+          ) : activeResult && activePlutchik ? (
             <Card tone="surface" className="space-y-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="flex items-center gap-3.5">
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md border border-border-subtle bg-sand text-primary">
                     <EmotionIcon
                       emotion={activeResult.emotion}
-                      label={t(`emotions.${activeResult.emotion}`)}
+                      label={plutchikContent.branches[activePlutchik.primaryBranch].name}
                       size={34}
                     />
                   </div>
                   <div className="space-y-1">
-                    <Tag tone="secondary">{t(`emotions.${activeResult.emotion}`)}</Tag>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Tag tone="secondary">
+                        {plutchikContent.branches[activePlutchik.primaryBranch].levels[activePlutchik.level].label}
+                      </Tag>
+                      {activeDyad && (
+                        <Tag tone="primary">{activeDyad.name}</Tag>
+                      )}
+                    </div>
                     <h2 className="font-serif text-xl font-semibold text-ink">
                       {t('checkin.resultHeading')}
                     </h2>
                     <p className="text-xs text-muted">
-                      {t(`checkin.intensityDescriptions.${activeResult.intensity}`)}
+                      {plutchikContent.branches[activePlutchik.primaryBranch].name} ·{' '}
+                      {plutchikContent.branches[activePlutchik.primaryBranch].levels[activePlutchik.level].intensityTitle}
                     </p>
                   </div>
                 </div>
@@ -180,16 +204,35 @@ export default function CheckinPage() {
                 </Button>
               </div>
 
+              {activeDyad && (
+                <div className="flex items-start gap-2 rounded-sm border border-primary/30 bg-primary-soft px-3.5 py-2.5 text-sm text-ink">
+                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>
+                    {t('checkin.dyadDetected', {
+                      dyad: activeDyad.name,
+                      pair: activeDyad.pairLabel,
+                    })}
+                  </span>
+                </div>
+              )}
+
               <p className="rounded-sm border border-border-subtle bg-sand/60 p-4 text-base leading-relaxed text-ink">
                 {checkinContent.warmResponses[activeResult.emotion]}
               </p>
 
-              {activeResult.note && (
-                <div className="space-y-1">
-                  <p className="text-xs font-medium text-muted">{t('checkin.noteLabel')}</p>
-                  <p className="rounded-sm border border-border-subtle bg-paper px-3.5 py-2.5 text-sm text-ink">
-                    {activeResult.note}
-                  </p>
+              {(activePlutchik.trigger || activeResult.note) && (
+                <div className="space-y-2">
+                  {activePlutchik.trigger && (
+                    <p className="text-xs font-medium text-muted">
+                      {t('checkin.triggerLabel')}:{' '}
+                      <span className="font-semibold text-ink">{activePlutchik.trigger}</span>
+                    </p>
+                  )}
+                  {activeResult.note && (
+                    <p className="rounded-sm border border-border-subtle bg-paper px-3.5 py-2.5 text-sm text-ink">
+                      {activeResult.note}
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -207,6 +250,8 @@ export default function CheckinPage() {
                       {t('checkin.skipSuggestion')}
                     </Button>
                   </div>
+
+                  <p className="text-xs text-muted">{t('checkin.autofillNote')}</p>
 
                   <div className="grid gap-3 sm:grid-cols-2">
                     {suggestedExercises.map((exId) => {
@@ -244,99 +289,53 @@ export default function CheckinPage() {
           ) : (
             <Card tone="surface">
               <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-                {/* 8 Emotions selector */}
-                <fieldset
-                  className="space-y-3"
-                  aria-describedby={emotionError ? emotionErrorId : undefined}
-                >
-                  <legend id={emotionGroupId} className="text-sm font-medium text-ink">
-                    {t('checkin.selectEmotionLabel')}
-                  </legend>
-
-                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                    {checkinContent.emotionOrder.map((emotionId) => {
-                      const checked = selectedEmotion === emotionId;
-                      const label = t(`emotions.${emotionId}`);
-                      return (
-                        <label
-                          key={emotionId}
-                          className={[
-                            'relative flex min-h-[82px] cursor-pointer flex-col items-center justify-center gap-2 rounded-sm border p-3 text-center transition-all duration-150',
-                            'focus-within:ring-2 focus-within:ring-[var(--focus-ring)] focus-within:ring-offset-2',
-                            checked
-                              ? 'border-primary bg-primary-soft/80 text-ink shadow-soft'
-                              : 'border-border-strong/60 bg-paper text-ink shadow-soft hover:border-primary/70 hover:bg-sand/45',
-                          ].join(' ')}
-                        >
-                          <input
-                            type="radio"
-                            name="checkin-emotion"
-                            value={emotionId}
-                            checked={checked}
-                            onChange={() => {
-                              setSelectedEmotion(emotionId);
-                              setEmotionError('');
-                            }}
-                            className="sr-only"
-                          />
-                          {checked && (
-                            <span
-                              aria-hidden="true"
-                              className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[var(--on-primary)]"
-                            >
-                              <CheckIcon size={11} />
-                            </span>
-                          )}
-                          <span className={checked ? 'text-primary' : 'text-ink'}>
-                            <EmotionIcon emotion={emotionId} label={label} size={28} decorative />
-                          </span>
-                          <span className="text-sm font-medium">{label}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
+                <div aria-describedby={emotionError ? emotionErrorId : undefined}>
+                  <PlutchikWheel
+                    value={plutchik}
+                    onChange={(next) => {
+                      setPlutchik(next);
+                      setEmotionError('');
+                    }}
+                    lang={lang}
+                  />
 
                   {emotionError && (
-                    <p id={emotionErrorId} role="status" aria-live="polite" className="text-sm text-primary">
+                    <p
+                      id={emotionErrorId}
+                      role="status"
+                      aria-live="polite"
+                      className="mt-3 text-sm font-medium text-primary"
+                    >
                       {emotionError}
                     </p>
                   )}
-                </fieldset>
+                </div>
 
-                {/* Intensity 1-5 */}
-                <fieldset className="space-y-3" aria-labelledby={intensityGroupId}>
-                  <legend id={intensityGroupId} className="text-sm font-medium text-ink">
-                    {t('checkin.intensityLabel')}
-                  </legend>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
-                    {INTENSITY_LEVELS.map((level) => {
-                      const checked = intensity === level;
+                {/* Step 4: Trigger chips */}
+                <div className="space-y-2.5 border-t border-border-subtle pt-4">
+                  <p className="text-sm font-medium text-ink">{t('checkin.triggerQuestion')}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {plutchikContent.triggerChips.map((chip) => {
+                      const active = selectedTrigger === chip;
                       return (
-                        <label
-                          key={level}
+                        <button
+                          key={chip}
+                          type="button"
+                          onClick={() => setSelectedTrigger(active ? '' : chip)}
+                          aria-pressed={active}
                           className={[
-                            'flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-sm border px-3 py-2 text-center text-xs font-medium transition-all duration-150',
-                            'focus-within:ring-2 focus-within:ring-[var(--focus-ring)] focus-within:ring-offset-2',
-                            checked
-                              ? 'border-primary bg-primary text-[var(--on-primary)] shadow-soft'
-                              : 'border-border-strong/60 bg-paper text-ink shadow-soft hover:border-primary/70 hover:bg-sand/50',
+                            'inline-flex min-h-[44px] cursor-pointer items-center rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors',
+                            active
+                              ? 'border-primary bg-primary text-white'
+                              : 'border-border-subtle bg-paper text-ink hover:border-border-strong',
                           ].join(' ')}
                         >
-                          <input
-                            type="radio"
-                            name="checkin-intensity"
-                            value={level}
-                            checked={checked}
-                            onChange={() => setIntensity(level)}
-                            className="sr-only"
-                          />
-                          {checked && <CheckIcon size={13} />}
-                          <span>{t(`checkin.intensityDescriptions.${level}`)}</span>
-                        </label>
+                          {chip}
+                        </button>
                       );
                     })}
                   </div>
-                </fieldset>
+                </div>
 
                 {/* Optional note */}
                 <TextArea
@@ -432,34 +431,42 @@ export default function CheckinPage() {
               <p className="text-center text-sm text-muted">{t('checkin.historyEmpty')}</p>
             ) : (
               <ul className="divide-y divide-border-subtle border-t border-border-subtle pt-2">
-                {recentRecords.map((item) => (
-                  <li
-                    key={item.id}
-                    className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm"
-                  >
-                    <div className="flex items-start gap-3">
-                      <span className="mt-0.5 text-primary">
-                        <EmotionIcon
-                          emotion={item.emotion}
-                          label={t(`emotions.${item.emotion}`)}
-                          size={22}
-                        />
-                      </span>
-                      <div className="space-y-0.5">
-                        <p className="font-medium text-ink">
-                          {t(`emotions.${item.emotion}`)}{' '}
-                          <span className="font-normal text-muted">
-                            · {t('home.todayIntensity', { level: item.intensity })}
-                          </span>
-                        </p>
-                        {item.note && <p className="text-xs text-muted">{item.note}</p>}
+                {recentRecords.map((item) => {
+                  const mapped =
+                    item.plutchik ?? mapLegacyEmotionToPlutchik(item.emotion, item.intensity);
+                  const nuance = plutchikContent.branches[mapped.primaryBranch].levels[mapped.level].label;
+                  return (
+                    <li
+                      key={item.id}
+                      className="flex flex-wrap items-start justify-between gap-3 py-3 text-sm"
+                    >
+                      <div className="flex items-start gap-3">
+                        <span className="mt-0.5 text-primary">
+                          <EmotionIcon
+                            emotion={item.emotion}
+                            label={nuance}
+                            size={22}
+                          />
+                        </span>
+                        <div className="space-y-0.5">
+                          <p className="font-medium text-ink">
+                            {nuance}{' '}
+                            <span className="font-normal text-muted">
+                              · {plutchikContent.branches[mapped.primaryBranch].name}
+                            </span>
+                          </p>
+                          {mapped.trigger && (
+                            <p className="text-xs font-medium text-primary">{mapped.trigger}</p>
+                          )}
+                          {item.note && <p className="text-xs text-muted">{item.note}</p>}
+                        </div>
                       </div>
-                    </div>
-                    <span className="text-xs text-muted">
-                      {formatDisplayDate(item.dateKey, lang)}
-                    </span>
-                  </li>
-                ))}
+                      <span className="text-xs text-muted">
+                        {formatDisplayDate(item.dateKey, lang)}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </Card>

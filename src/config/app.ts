@@ -8,6 +8,9 @@
  */
 export const FEEDBACK_FORM_URL = '';
 
+/** Fanpage chính thức của dự án Họa */
+export const FANPAGE_URL = 'https://web.facebook.com/profile.php?id=61594460310671';
+
 /** Key lưu trữ duy nhất trong localStorage có gắn phiên bản */
 export const STORAGE_KEY = 'hoa-demo:v1';
 

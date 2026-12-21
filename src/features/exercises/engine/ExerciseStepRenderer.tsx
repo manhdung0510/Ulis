@@ -1,15 +1,24 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Choice, type ChoiceOption } from '@/components/ui/Choice';
+import { Flame, Leaf, PenLine, Palette, Waves } from 'lucide-react';
+import { Choice } from '@/components/ui/Choice';
 import { CheckIcon, ChevronDownIcon } from '@/components/ui/Icons';
 import { TextArea } from '@/components/ui/TextArea';
+import { TextField } from '@/components/ui/TextField';
 import { Card } from '@/components/ui/Card';
 import { EmotionIcon } from '@/components/illustration/EmotionIcons';
+import { DistortionPicker4Tabs } from '@/components/exercises/DistortionPicker4Tabs';
+import { EmotionDrawingCanvas } from '@/components/exercises/EmotionDrawingCanvas';
+import { PostEmotionPicker } from '@/components/exercises/PostEmotionPicker';
+import { PromptChipsBar } from '@/components/exercises/PromptChipsBar';
+import { ReframingFrames } from '@/components/exercises/ReframingFrames';
 import { checkinContentVi } from '@/content/vi/checkin';
 import { distortionsVi } from '@/content/vi/distortions';
 import { distortionsEn } from '@/content/en/distortions';
 import { exercisesContentVi } from '@/content/vi/exercises';
 import { exercisesContentEn } from '@/content/en/exercises';
+import { plutchikContentEn } from '@/content/en/plutchik';
+import { plutchikContentVi } from '@/content/vi/plutchik';
 import type { ExerciseStepDefinition } from '@/features/exercises/definitions/exerciseDefinitions';
 import type {
   AppLanguage,
@@ -17,7 +26,10 @@ import type {
   EmotionStepValue,
   ExerciseAnswers,
   IntensityLevel,
+  PlutchikBranchId,
+  PlutchikLevel,
 } from '@/types/domain';
+import { PLUTCHIK_COLORS, isPlutchikBranch, plutchikLevelToIntensity } from '@/utils/plutchik';
 
 const INTENSITY_LEVELS: IntensityLevel[] = [1, 2, 3, 4, 5];
 
@@ -38,21 +50,14 @@ export function ExerciseStepRenderer({
 }: ExerciseStepRendererProps) {
   const { t } = useTranslation();
   const [exampleOpen, setExampleOpen] = useState(false);
+  const [otherMode, setOtherMode] = useState<'text' | 'draw'>(() =>
+    typeof answers.emotionDrawingData === 'string' && answers.emotionDrawingData ? 'draw' : 'text'
+  );
 
-  const exercisesContent = lang === 'en' ? exercisesContentEn : exercisesContentVi;
-  const distortions = lang === 'en' ? distortionsEn.items : distortionsVi.items;
-
-  let resolvedOptions: ChoiceOption[] = step.options ?? [];
-  if (step.id === 'words' && step.answerKey === 'emotionWords') {
-    const groupId = typeof answers.emotionGroup === 'string' ? answers.emotionGroup : '';
-    const group =
-      exercisesContent.emotionAwareness.groups.find((g) => g.id === groupId) ??
-      exercisesContent.emotionAwareness.groups[0];
-    resolvedOptions = (group?.words ?? []).map((word) => ({
-      value: word,
-      label: word,
-    }));
-  }
+  const isEn = lang === 'en';
+  const exercisesContent = isEn ? exercisesContentEn : exercisesContentVi;
+  const plutchikContent = isEn ? plutchikContentEn : plutchikContentVi;
+  const distortions = isEn ? distortionsEn.items : distortionsVi.items;
 
   const renderEmotionPicker = (val: EmotionStepValue, onChange: (next: EmotionStepValue) => void) => (
     <div className="space-y-4">
@@ -61,7 +66,12 @@ export function ExerciseStepRenderer({
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {checkinContentVi.emotionOrder.map((emotionId: EmotionId) => {
             const checked = val.emotion === emotionId;
-            const label = t(`emotions.${emotionId}`);
+            const label = isPlutchikBranch(emotionId)
+              ? plutchikContent.branches[emotionId].name
+              : t(`emotions.${emotionId}`);
+            const swatch = isPlutchikBranch(emotionId)
+              ? PLUTCHIK_COLORS[emotionId].level2
+              : undefined;
             return (
               <label
                 key={emotionId}
@@ -78,11 +88,22 @@ export function ExerciseStepRenderer({
                   name={`${step.id}-emotion`}
                   value={emotionId}
                   checked={checked}
-                  onChange={() => onChange({ ...val, emotion: emotionId })}
+                  onChange={() =>
+                    onChange({
+                      ...val,
+                      emotion: emotionId,
+                      plutchik: isPlutchikBranch(emotionId)
+                        ? { primaryBranch: emotionId, level: val.plutchik?.level ?? 2 }
+                        : undefined,
+                    })
+                  }
                   className="sr-only"
                 />
-                <span className={checked ? 'text-primary' : 'text-ink'}>
-                  <EmotionIcon emotion={emotionId} label={label} size={24} decorative />
+                <span
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-ink/15 text-ink"
+                  style={swatch ? { backgroundColor: swatch } : undefined}
+                >
+                  <EmotionIcon emotion={emotionId} label={label} size={18} decorative />
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs font-medium">
                   {checked && <CheckIcon size={13} className="text-primary" />}
@@ -163,6 +184,153 @@ export function ExerciseStepRenderer({
     );
   };
 
+  const renderEmotionBranchDetail = () => {
+    const groupId = typeof answers.emotionGroup === 'string' ? answers.emotionGroup : 'fear';
+
+    if (groupId === 'other') {
+      const wordsArr = Array.isArray(answers.emotionWords) ? answers.emotionWords : [];
+      const customText =
+        typeof answers.otherEmotionText === 'string'
+          ? answers.otherEmotionText
+          : wordsArr[0] && wordsArr[0] !== t('exercises.drawnEmotionLabel')
+            ? wordsArr[0]
+            : '';
+      const drawingData =
+        typeof answers.emotionDrawingData === 'string' ? answers.emotionDrawingData : '';
+
+      return (
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setOtherMode('text')}
+              aria-pressed={otherMode === 'text'}
+              className={[
+                'inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-sm border px-3.5 text-xs font-semibold transition-colors',
+                otherMode === 'text'
+                  ? 'border-primary bg-primary text-white'
+                  : 'border-border-strong bg-surface text-ink hover:bg-sand',
+              ].join(' ')}
+            >
+              <PenLine className="h-4 w-4" aria-hidden="true" />
+              <span>{t('exercises.otherWriteModeBtn')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setOtherMode('draw')}
+              aria-pressed={otherMode === 'draw'}
+              className={[
+                'inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-sm border px-3.5 text-xs font-semibold transition-colors',
+                otherMode === 'draw'
+                  ? 'border-primary bg-primary text-white'
+                  : 'border-border-strong bg-surface text-ink hover:bg-sand',
+              ].join(' ')}
+            >
+              <Palette className="h-4 w-4" aria-hidden="true" />
+              <span>{t('exercises.otherDrawModeBtn')}</span>
+            </button>
+          </div>
+
+          {otherMode === 'text' ? (
+            <TextField
+              label={t('exercises.otherWriteLabel')}
+              placeholder={t('exercises.otherWritePlaceholder')}
+              value={customText}
+              onChange={(e) => {
+                const val = e.target.value;
+                onUpdateAnswer('otherEmotionText', val);
+                onUpdateAnswer('emotionWords', val.trim() ? [val.trim()] : []);
+              }}
+              maxLength={80}
+              error={error || undefined}
+            />
+          ) : (
+            <div className="space-y-2">
+              <EmotionDrawingCanvas
+                value={drawingData}
+                isEn={isEn}
+                onChange={(serialized) => {
+                  onUpdateAnswer('emotionDrawingData', serialized);
+                  if (serialized) {
+                    onUpdateAnswer('emotionWords', [t('exercises.drawnEmotionLabel')]);
+                  } else if (!customText.trim()) {
+                    onUpdateAnswer('emotionWords', []);
+                  }
+                }}
+              />
+              {error && (
+                <p role="status" aria-live="polite" className="text-sm text-primary">
+                  {error}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const branchId: PlutchikBranchId = isPlutchikBranch(groupId as EmotionId)
+      ? (groupId as PlutchikBranchId)
+      : 'fear';
+    const branchInfo = plutchikContent.branches[branchId];
+    const selectedWords = Array.isArray(answers.emotionWords) ? answers.emotionWords : [];
+
+    return (
+      <div className="space-y-3">
+        <p className="text-xs font-medium text-muted">
+          {t('exercises.branchIntensitySubtitle', { branch: branchInfo.name })}
+        </p>
+
+        <div className="grid gap-3 md:grid-cols-3">
+          {([1, 2, 3] as PlutchikLevel[]).map((level) => {
+            const detail = branchInfo.levels[level];
+            const selected = selectedWords.includes(detail.label);
+            const Icon = level === 1 ? Leaf : level === 2 ? Waves : Flame;
+
+            return (
+              <button
+                key={level}
+                type="button"
+                onClick={() => {
+                  onUpdateAnswer('emotionWords', [detail.label]);
+                  onUpdateAnswer('emotionBefore', {
+                    emotion: branchId,
+                    intensity: plutchikLevelToIntensity(level),
+                    plutchik: { primaryBranch: branchId, level },
+                  });
+                }}
+                aria-pressed={selected}
+                className={[
+                  'flex min-h-[118px] cursor-pointer flex-col items-start justify-between gap-2 rounded-sm border p-4 text-left transition-colors',
+                  selected
+                    ? 'border-primary bg-primary-soft text-ink shadow-soft'
+                    : 'border-border-subtle bg-paper text-ink hover:border-border-strong hover:bg-sand/50',
+                ].join(' ')}
+              >
+                <div className="flex w-full items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    <span>{detail.intensityTitle}</span>
+                  </span>
+                  {selected && <CheckIcon size={15} className="text-primary" />}
+                </div>
+                <p className="font-serif text-lg font-semibold text-ink">{detail.label}</p>
+                <p className="text-xs leading-relaxed text-muted">{detail.bodyCue}</p>
+              </button>
+            );
+          })}
+        </div>
+
+        {error && (
+          <p role="status" aria-live="polite" className="text-sm text-primary">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="space-y-5">
       <div className="space-y-2">
@@ -209,7 +377,7 @@ export function ExerciseStepRenderer({
       )}
 
       {step.type === 'text' && (
-        <div className="space-y-5">
+        <div className="space-y-4">
           {step.secondaryTextKey && step.secondaryLabel && (
             <TextArea
               label={step.secondaryLabel}
@@ -225,6 +393,45 @@ export function ExerciseStepRenderer({
               showSupportHint={false}
             />
           )}
+
+          {step.showContextChips && (
+            <PromptChipsBar
+              mode="context"
+              lang={lang}
+              currentText={
+                typeof answers[step.answerKey] === 'string'
+                  ? (answers[step.answerKey] as string)
+                  : ''
+              }
+              onSelectText={(next) => onUpdateAnswer(step.answerKey, next)}
+            />
+          )}
+
+          {step.showThoughtStarters && (
+            <PromptChipsBar
+              mode="thought-starter"
+              lang={lang}
+              currentText={
+                typeof answers[step.answerKey] === 'string'
+                  ? (answers[step.answerKey] as string)
+                  : ''
+              }
+              onSelectText={(next) => onUpdateAnswer(step.answerKey, next)}
+            />
+          )}
+
+          {step.showReframingFrames && (
+            <ReframingFrames
+              lang={lang}
+              currentText={
+                typeof answers[step.answerKey] === 'string'
+                  ? (answers[step.answerKey] as string)
+                  : ''
+              }
+              onInsertStarter={(next) => onUpdateAnswer(step.answerKey, next)}
+            />
+          )}
+
           <TextArea
             label={step.label ?? ''}
             placeholder={step.placeholder}
@@ -242,7 +449,20 @@ export function ExerciseStepRenderer({
       )}
 
       {step.type === 'emotion' && (
-        <div className="space-y-5">
+        <div className="space-y-4">
+          {step.showThoughtStarters && step.thoughtKey && (
+            <PromptChipsBar
+              mode="thought-starter"
+              lang={lang}
+              currentText={
+                typeof answers[step.thoughtKey] === 'string'
+                  ? (answers[step.thoughtKey] as string)
+                  : ''
+              }
+              onSelectText={(next) => onUpdateAnswer(step.thoughtKey!, next)}
+            />
+          )}
+
           {step.thoughtKey && (
             <TextArea
               label={step.thoughtLabel ?? ''}
@@ -262,7 +482,7 @@ export function ExerciseStepRenderer({
           )}
           {renderEmotionPicker(
             (answers[step.answerKey] as EmotionStepValue | undefined) ?? {
-              emotion: 'anxious',
+              emotion: 'fear',
               intensity: 3,
             },
             (next) => onUpdateAnswer(step.answerKey, next)
@@ -271,7 +491,20 @@ export function ExerciseStepRenderer({
       )}
 
       {step.type === 'scale' && (
-        <div className="space-y-5">
+        <div className="space-y-4">
+          {step.showThoughtStarters && step.thoughtKey && (
+            <PromptChipsBar
+              mode="thought-starter"
+              lang={lang}
+              currentText={
+                typeof answers[step.thoughtKey] === 'string'
+                  ? (answers[step.thoughtKey] as string)
+                  : ''
+              }
+              onSelectText={(next) => onUpdateAnswer(step.thoughtKey!, next)}
+            />
+          )}
+
           {step.thoughtKey && (
             <TextArea
               label={step.thoughtLabel ?? ''}
@@ -293,11 +526,100 @@ export function ExerciseStepRenderer({
         </div>
       )}
 
+      {step.type === 'post-reframe' && (
+        <div className="space-y-5">
+          {step.showReframingFrames && step.thoughtKey && (
+            <ReframingFrames
+              lang={lang}
+              currentText={
+                typeof answers[step.thoughtKey] === 'string'
+                  ? (answers[step.thoughtKey] as string)
+                  : ''
+              }
+              onInsertStarter={(next) => onUpdateAnswer(step.thoughtKey!, next)}
+            />
+          )}
+
+          {step.thoughtKey && (
+            <TextArea
+              label={step.thoughtLabel ?? ''}
+              placeholder={step.thoughtPlaceholder}
+              value={
+                typeof answers[step.thoughtKey] === 'string'
+                  ? (answers[step.thoughtKey] as string)
+                  : ''
+              }
+              onChange={(e) => onUpdateAnswer(step.thoughtKey!, e.target.value)}
+              maxLength={step.maxLength}
+              required={Boolean(step.minLength)}
+              error={error || undefined}
+              rows={4}
+              showSupportHint={false}
+            />
+          )}
+
+          <PostEmotionPicker
+            lang={lang}
+            afterIntensity={
+              typeof answers[step.scaleKey ?? 'emotionAfter'] === 'number'
+                ? (answers[step.scaleKey ?? 'emotionAfter'] as number)
+                : 3
+            }
+            beforeIntensity={
+              typeof answers.emotionBeforeIntensity === 'number'
+                ? answers.emotionBeforeIntensity
+                : answers.emotionBefore &&
+                    typeof answers.emotionBefore === 'object' &&
+                    !Array.isArray(answers.emotionBefore)
+                  ? answers.emotionBefore.intensity
+                  : undefined
+            }
+            onIntensityChange={(lvl) => onUpdateAnswer(step.scaleKey ?? 'emotionAfter', lvl)}
+            selectedPostEmotions={
+              Array.isArray(answers.postEmotions) ? (answers.postEmotions as string[]) : []
+            }
+            onPostEmotionsChange={(next) => onUpdateAnswer('postEmotions', next)}
+            customEmotion={
+              typeof answers.postEmotionCustom === 'string' ? answers.postEmotionCustom : ''
+            }
+            onCustomEmotionChange={(val) => onUpdateAnswer('postEmotionCustom', val)}
+          />
+        </div>
+      )}
+
+      {step.type === 'distortions-4tabs-single' && (
+        <DistortionPicker4Tabs
+          mode="single"
+          lang={lang}
+          thoughtText={typeof answers.initialThought === 'string' ? answers.initialThought : ''}
+          selectedIds={
+            typeof answers[step.answerKey] === 'string' && answers[step.answerKey]
+              ? [answers[step.answerKey] as string]
+              : []
+          }
+          onChange={(nextList) => onUpdateAnswer(step.answerKey, nextList[0] ?? '')}
+          error={error || undefined}
+        />
+      )}
+
+      {step.type === 'distortions-4tabs-multi' && (
+        <DistortionPicker4Tabs
+          mode="multi"
+          lang={lang}
+          thoughtText={typeof answers.initialThought === 'string' ? answers.initialThought : ''}
+          selectedIds={Array.isArray(answers[step.answerKey]) ? (answers[step.answerKey] as string[]) : []}
+          onChange={(nextList) => onUpdateAnswer(step.answerKey, nextList)}
+          error={error || undefined}
+        />
+      )}
+
+      {step.type === 'emotion-branch-detail' && renderEmotionBranchDetail()}
+
       {step.type === 'choice-single' && (
         <Choice
           mode="single"
           name={step.id}
-          options={resolvedOptions}
+          options={step.options ?? []}
           value={typeof answers[step.answerKey] === 'string' ? (answers[step.answerKey] as string) : ''}
           onChange={(val) => {
             onUpdateAnswer(step.answerKey, val);
@@ -330,28 +652,10 @@ export function ExerciseStepRenderer({
           <Choice
             mode="multi"
             name={step.id}
-            options={resolvedOptions}
+            options={step.options ?? []}
             maxSelections={step.maxChoices}
             value={Array.isArray(answers[step.answerKey]) ? (answers[step.answerKey] as string[]) : []}
-            onChange={(nextList) => {
-              if (step.answerKey === 'distortionIds') {
-                const previous = Array.isArray(answers[step.answerKey])
-                  ? (answers[step.answerKey] as string[])
-                  : [];
-                if (!previous.includes('unsure') && nextList.includes('unsure')) {
-                  onUpdateAnswer(step.answerKey, ['unsure']);
-                  return;
-                }
-                if (previous.includes('unsure') && nextList.length > 1) {
-                  onUpdateAnswer(
-                    step.answerKey,
-                    nextList.filter((item) => item !== 'unsure')
-                  );
-                  return;
-                }
-              }
-              onUpdateAnswer(step.answerKey, nextList);
-            }}
+            onChange={(nextList) => onUpdateAnswer(step.answerKey, nextList)}
             error={error || undefined}
           />
         </div>

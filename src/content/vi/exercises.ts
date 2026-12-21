@@ -116,6 +116,11 @@ export interface ExercisesContent {
   };
   emotionAwareness: {
     groups: EmotionGroupOption[];
+    otherOption: {
+      id: string;
+      label: string;
+      description: string;
+    };
     bodySensations: Array<{ id: string; label: string }>;
     steps: {
       group: {
@@ -146,13 +151,13 @@ export interface ExercisesContent {
 }
 
 export const exercisesContentVi: ExercisesContent = {
-  status: 'placeholder',
+  status: 'final',
   thoughtRecord: {
     steps: {
       situation: {
-        title: '1. Tình huống vừa xảy ra',
+        title: '1. Chuyện gì vừa xảy ra khiến bạn bận tâm?',
         instruction:
-          'Mô tả ngắn gọn sự việc khách quan như một chiếc máy quay ghi lại: chuyện gì xảy ra, ở đâu, lúc nào, với ai.',
+          'Ghi lại ngắn gọn tình huống, thời điểm hoặc sự việc cụ thể vừa xảy ra làm nảy sinh cảm xúc trong bạn.',
         label: 'Tình huống',
         placeholder:
           'Ví dụ: Sáng thứ Tư, trước giờ thuyết trình môn Kỹ năng nói, mình thấy tim đập nhanh và quên mất ý mở đầu...',
@@ -160,24 +165,24 @@ export const exercisesContentVi: ExercisesContent = {
           'Chiều qua khi xem điểm bài kiểm tra giữa kỳ, mình được 6.5 trong khi đặt mục tiêu 8.0. Lúc đó mình đang ngồi ở thư viện một mình.',
       },
       thoughtEmotion: {
-        title: '2. Suy nghĩ tự động và cảm xúc',
+        title: '2. Cảm xúc & Suy nghĩ xuất hiện trong bạn lúc đó là gì?',
         instruction:
-          'Ngay khoảnh khắc đó, câu nói nào thoáng qua trong đầu bạn? Bạn cảm thấy cảm xúc nào rõ nhất và ở mức độ nào?',
+          'Dừng lại một chút để gọi tên cảm xúc theo Plutchik (hoặc vẽ nhanh nét cảm xúc) và ghi lại câu suy nghĩ đầu tiên thoáng qua trong đầu.',
         thoughtLabel: 'Điều thoáng qua trong đầu mình',
         thoughtPlaceholder: 'Ví dụ: "Mình học kém quá, kiểu này cuối kỳ chắc trượt mất..."',
         emotionLabel: 'Cảm xúc nổi bật nhất lúc đó',
         intensityLabel: 'Mức độ cảm xúc ban đầu (1–5)',
         example:
-          'Suy nghĩ: "Mình học hành chán quá, chẳng tiến bộ nổi." Cảm xúc: Lo lắng (mức 4/5).',
+          'Suy nghĩ: "Mình học hành chán quá, chẳng tiến bộ nổi." Cảm xúc: Sợ hãi (E sợ / Lo lắng).',
       },
       distortions: {
-        title: '3. Nhận diện sai lệch nhận thức',
+        title: '3. Suy nghĩ trên có mang nét sai lệch nhận thức nào không?',
         instruction:
-          'Thử xem suy nghĩ vừa viết có mang nét của kiểu suy nghĩ quen thuộc nào dưới đây không. Bạn có thể chọn nhiều mục hoặc chọn "Mình chưa chắc".',
+          'Xem qua 4 nhóm bẫy tư duy rút gọn dưới đây để chọn một hoặc nhiều kiểu gần nhất. Nếu phân vân, bấm "Mình chưa chắc" để Họa gợi ý giúp bạn.',
         unsureLabel: 'Mình chưa chắc',
-        unsureDescription: 'Không sao cả nếu lúc này bạn chưa muốn gắn tên cho suy nghĩ đó.',
+        unsureDescription: 'Mở hướng dẫn 2 bước ngắn để tìm kiểu suy nghĩ gần nhất.',
         example:
-          'Với câu "Mình chẳng tiến bộ nổi" chỉ sau một bài kiểm tra, mình có thể đang "Khái quát hóa quá mức" hoặc "Tư duy tất cả hoặc không có gì".',
+          'Với câu "Mình chẳng tiến bộ nổi" chỉ sau một bài kiểm tra, mình có thể đang "Quy chụp / Khái quát hóa quá mức" hoặc "Trắng đen rạch ròi".',
       },
       evidence: {
         title: '4. Kiểm chứng bằng chứng thực tế',
@@ -192,13 +197,13 @@ export const exercisesContentVi: ExercisesContent = {
           'Ủng hộ: Điểm 6.5 thấp hơn kỳ vọng. Không ủng hộ: Mình vẫn qua môn và phần phát âm của mình được cô khen tiến bộ hơn đầu kỳ.',
       },
       reframe: {
-        title: '5. Viết lại suy nghĩ cân bằng hơn',
+        title: '5. Viết lại suy nghĩ cân bằng & Cảm nhận sự thay đổi',
         instruction:
-          'Kết hợp cả hai vế vừa tìm được để viết một câu công bằng, thực tế và tử tế hơn với chính mình. Sau đó đánh giá lại mức độ cảm xúc.',
+          'Chọn nhanh một khung gợi ý nếu muốn để viết câu cân bằng hơn, rồi đánh giá lại mức độ căng thẳng và chọn sắc thái cảm xúc mới.',
         balancedLabel: 'Suy nghĩ cân bằng hơn',
         balancedPlaceholder:
           'Ví dụ: "Điểm 6.5 chưa như mình mong muốn, nhưng nó cho mình biết phần nào cần ôn lại chứ không có nghĩa là mình kém."',
-        afterIntensityLabel: 'Mức độ cảm xúc sau khi viết lại (1–5)',
+        afterIntensityLabel: 'Mức độ căng thẳng sau khi viết lại (1–5)',
         example:
           '"Kết quả này chưa cao như mình kỳ vọng, nhưng một bài giữa kỳ không quyết định cả quá trình. Mình có thể hỏi lại bạn bè hoặc giảng viên phần mình hay nhầm."',
       },
@@ -209,7 +214,7 @@ export const exercisesContentVi: ExercisesContent = {
       thought: {
         title: '1. Ghi lại một suy nghĩ đang làm bạn nặng lòng',
         instruction:
-          'Viết nguyên văn câu nói hoặc suy nghĩ cứ lặp lại trong đầu bạn lúc này.',
+          'Chọn nhanh bối cảnh hoặc vế câu mở đầu nếu đang bí từ, sau đó hoàn thiện câu suy nghĩ đang lặp lại trong đầu bạn.',
         label: 'Suy nghĩ mình muốn soi lại',
         placeholder: 'Ví dụ: "Nhắn tin mà bạn ấy không trả lời chắc là bạn ấy giận mình rồi."',
         example:
@@ -218,11 +223,11 @@ export const exercisesContentVi: ExercisesContent = {
       pickDistortion: {
         title: '2. Kiểu suy nghĩ nào nghe gần giống nhất?',
         instruction:
-          'Đọc lướt qua 10 kiểu suy nghĩ thường gặp và chọn một kiểu bạn thấy gần với câu vừa viết nhất.',
+          'Duyệt qua 12 kiểu sai lệch nhận thức chia theo 4 nhóm gọn nhẹ, hoặc bấm "Mình chưa chắc" để Họa gợi ý qua 2 câu hỏi nhanh.',
         unsureLabel: 'Mình chưa chắc',
-        unsureDescription: 'Mình vẫn muốn xem một câu hỏi gợi mở nhẹ nhàng để suy nghĩ tiếp.',
+        unsureDescription: 'Mở hướng dẫn 2 bước để thu hẹp 1–2 bẫy gần nhất.',
         example:
-          'Khi tự đoán người khác đang nghĩ gì về mình mà chưa hỏi lại, đó thường là "Suy diễn vội vàng".',
+          'Khi tự đoán người khác đang nghĩ gì về mình mà chưa hỏi lại, đó thường là "Đọc ý người khác".',
       },
       reflect: {
         title: '3. Gợi ý nhìn lại nhẹ nhàng',
@@ -290,7 +295,7 @@ export const exercisesContentVi: ExercisesContent = {
       rewrite: {
         title: '3. Viết lại một suy nghĩ cân bằng hơn',
         instruction:
-          'Dựa vào các câu hỏi bạn vừa chọn, thử diễn đạt lại suy nghĩ ban đầu theo hướng công bằng và có ích hơn.',
+          'Dựa vào các câu hỏi và 3 khung gợi ý bên dưới, thử diễn đạt lại suy nghĩ ban đầu theo hướng công bằng và dịu dàng hơn.',
         selectedPromptsHeading: 'Câu hỏi bạn đã chọn để gợi ý',
         label: 'Suy nghĩ mới cân bằng hơn',
         placeholder:
@@ -301,7 +306,7 @@ export const exercisesContentVi: ExercisesContent = {
       afterIntensity: {
         title: '4. Nhìn lại cảm xúc lúc này',
         instruction:
-          'Sau khi thử viết lại, cảm giác căng thẳng hoặc nặng lòng ban đầu hiện ở mức nào? (Không sao nếu mức độ chưa giảm ngay.)',
+          'Sau khi thử viết lại, mức độ căng thẳng đang ở nấc nào và bạn có thấy một sắc thái cảm xúc mới nào nhẹ hơn không?',
         label: 'Mức độ cảm xúc hiện tại (1–5)',
         example:
           'Đôi khi cảm xúc chỉ dịu đi 1 bậc từ 4 xuống 3, như vậy cũng đã là một khoảng thở đáng kể.',
@@ -311,36 +316,59 @@ export const exercisesContentVi: ExercisesContent = {
   emotionAwareness: {
     groups: [
       {
-        id: 'calm-warm',
-        label: 'Dễ chịu / Bình yên',
-        description: 'Cảm giác nhẹ nhõm, an tâm, hài lòng hoặc biết ơn.',
-        words: ['Bình yên', 'Nhẹ nhõm', 'Ấm áp', 'Hài lòng', 'Tò mò', 'Biết ơn', 'Thư thái'],
+        id: 'joy',
+        label: 'Vui vẻ',
+        description: 'Tích cực, phấn chấn, mỉm cười, muốn chia sẻ.',
+        words: ['Thư thái', 'Vui vẻ', 'Ngất ngây'],
       },
       {
-        id: 'anxious-tense',
-        label: 'Lo âu / Bồn chồn',
-        description: 'Cảm giác hồi hộp, bất an, đứng ngồi không yên hoặc sợ sai.',
-        words: ['Hồi hộp', 'Bồn chồn', 'Bất an', 'Áp lực', 'Ngợp', 'Sợ bị đánh giá', 'Căng như dây đàn'],
+        id: 'trust',
+        label: 'Tin tưởng',
+        description: 'An tâm, cởi mở, không đề phòng.',
+        words: ['Chấp nhận', 'Tin tưởng', 'Ngưỡng mộ'],
       },
       {
-        id: 'heavy-sad',
-        label: 'Trùng xuống / Buồn',
-        description: 'Cảm giác hụt hẫng, cô đơn, thất vọng hoặc thiếu năng lượng.',
-        words: ['Hụt hẫng', 'Cô đơn', 'Tủi thân', 'Thất vọng', 'Chán nản', 'Trống rỗng', 'Nhớ nhà'],
+        id: 'fear',
+        label: 'Sợ hãi',
+        description: 'Bất an, lo lắng, bồn chồn, tim đập nhanh.',
+        words: ['E sợ', 'Sợ hãi', 'Khiếp đảm'],
       },
       {
-        id: 'frustrated-angry',
-        label: 'Bực bội / Khó chịu',
-        description: 'Cảm giác ấm ức, cáu kỉnh, bất lực hoặc thấy không công bằng.',
-        words: ['Ấm ức', 'Cáu kỉnh', 'Bất lực', 'Bực mình', 'Thất vọng vì người khác', 'Căng thẳng'],
+        id: 'surprise',
+        label: 'Bất ngờ',
+        description: 'Ngạc nhiên, mở to mắt, tò mò.',
+        words: ['Bị lôi cuốn', 'Bất ngờ', 'Kinh ngạc'],
       },
       {
-        id: 'tired-confused',
-        label: 'Mệt mỏi / Bối rối',
-        description: 'Cảm giác cạn pin, mất phương hướng, khó tập trung hoặc lưng chừng.',
-        words: ['Cạn năng lượng', 'Buồn ngủ', 'Lơ mơ', 'Lúng túng', 'Phân vân', 'Quá tải'],
+        id: 'sadness',
+        label: 'Buồn bã',
+        description: 'Hụt hẫng, ít nói, muốn ở một mình.',
+        words: ['Trầm ngâm', 'Buồn bã', 'Đau khổ'],
+      },
+      {
+        id: 'disgust',
+        label: 'Chán ghét',
+        description: 'Uể oải, nhăn mặt, không thiện cảm.',
+        words: ['Chán nản', 'Chán ghét', 'Ghê tởm'],
+      },
+      {
+        id: 'anger',
+        label: 'Giận dữ',
+        description: 'Nóng mặt, bực bội, cau mày, căng thẳng.',
+        words: ['Bực bội', 'Giận dữ', 'Thịnh nộ'],
+      },
+      {
+        id: 'anticipation',
+        label: 'Mong đợi',
+        description: 'Háo hức, kỳ vọng, tò mò, quan tâm.',
+        words: ['Hứng thú', 'Mong đợi', 'Cảnh giác'],
       },
     ],
+    otherOption: {
+      id: 'other',
+      label: 'Cảm xúc khác / Chưa rõ tên',
+      description: 'Dành cho lúc bạn thấy mơ hồ, hỗn loạn, trống rỗng hoặc muốn vẽ nét thả lỏng thay cho lời nói.',
+    },
     bodySensations: [
       { id: 'shoulders', label: 'Vai hoặc cổ hơi căng cứng' },
       { id: 'heartbeat', label: 'Tim đập nhanh hoặc thình thịch' },
@@ -353,14 +381,14 @@ export const exercisesContentVi: ExercisesContent = {
     ],
     steps: {
       group: {
-        title: '1. Chọn nhóm cảm xúc gần với bạn nhất',
-        instruction: 'Bắt đầu từ một vùng rộng trước khi tìm từ chính xác hơn.',
-        example: 'Ví dụ trước ngày nộp bài cuối kỳ, bạn có thể thấy gần nhóm "Lo âu / Bồn chồn".',
+        title: '1. Chọn nhánh cảm xúc gần với bạn nhất',
+        instruction: 'Chọn 1 trong 8 nhánh Plutchik hoặc chọn "Cảm xúc khác" để tự mô tả hay vẽ nhanh.',
+        example: 'Ví dụ trước ngày nộp bài cuối kỳ, bạn có thể thấy gần nhánh "Sợ hãi" hoặc "Mong đợi".',
       },
       words: {
-        title: '2. Gọi tên cụ thể hơn',
-        instruction: 'Chọn một hoặc vài từ mô tả sát nhất cảm giác bên trong bạn lúc này.',
-        example: 'Thay vì chỉ gọi là "buồn", đôi khi mình thật ra đang thấy "hụt hẫng" và "tủi thân".',
+        title: '2. Gọi tên cường độ hoặc vẽ lại cảm xúc',
+        instruction: 'Chọn nấc cường độ từ nhẹ đến mạnh kèm tín hiệu cơ thể, hoặc diễn đạt tự do nếu chọn Cảm xúc khác.',
+        example: 'Cùng là nhóm Sợ hãi, nhưng "E sợ" nhẹ nhàng hơn rất nhiều so với "Khiếp đảm".',
       },
       body: {
         title: '3. Cơ thể đang báo hiệu điều gì?',
@@ -370,7 +398,7 @@ export const exercisesContentVi: ExercisesContent = {
       },
       context: {
         title: '4. Điều gì liên quan đến cảm xúc này?',
-        instruction: 'Viết ngắn gọn hoàn cảnh hoặc điều vừa diễn ra khiến cảm xúc này xuất hiện.',
+        instruction: 'Chọn thẻ bối cảnh ULIS hoặc viết ngắn gọn sự việc vừa diễn ra.',
         label: 'Điều liên quan lúc này',
         placeholder:
           'Ví dụ: Từ sáng đến giờ mình học liên tục 3 ca mà vẫn chưa xong phần đọc tài liệu...',

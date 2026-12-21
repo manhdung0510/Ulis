@@ -9,9 +9,10 @@
 - **Khóa phạm vi theo Milestone**: Trong giai đoạn phát triển Họa v2, bám sát từng Milestone đã duyệt trong [docs/PROJECT_ROADMAP.md](docs/PROJECT_ROADMAP.md), không tự ý sửa lan man hay xóa tính năng đang hoạt động đúng.
 - **Gợi ý bước tiếp theo**: Sau mỗi thao tác hoàn thành, luôn gợi ý 2–3 hướng làm tiếp theo thiết thực cho người dùng.
 
-## 2. Minh bạch & Bằng chứng
+## 2. Minh bạch, Bằng chứng & Bảng theo dõi Sức khỏe Hệ thống
 - Mọi báo cáo kết quả phải kèm bằng chứng thực tế vừa kiểm tra trong phiên (tên tệp/dòng code đã đọc hoặc sửa, kết quả `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build`, mã commit `git`).
 - Nếu có bước chưa kiểm tra được (ví dụ: không có `gh` CLI, chưa mở được trình duyệt thật, hay chưa kiểm tra được link live), phải ghi rõ giới hạn đó, tuyệt đối không suy đoán hoặc báo "đã xong" khi chưa chạy kiểm chứng.
+- **Tự động cập nhật bảng `hoa-status.html` (chỉ đọc)**: Mỗi khi hoàn thành một đầu việc/Milestone, chạy kiểm tra (`npm run qa:gate`), hoặc gặp sự cố phát sinh, bắt buộc cập nhật trạng thái vào `.hoa-status-state.json` và sinh lại `hoa-status.html` qua `node scripts/sync-status.mjs` (hoặc `npm run status:event`) để người dùng chỉ cần bấm `F5` trên trình duyệt là thấy ngay trạng thái mới nhất.
 
 ## 3. Quy trình Commit, Push & Deploy (Chỉ làm khi được yêu cầu)
 - **Link deploy chính (Vercel)**: `https://ulis-pi.vercel.app` (cấu hình tại [vercel.json](vercel.json)), liên kết nhánh `main` qua Vercel Git Integration; **Link GitHub Pages dự phòng**: `https://manhdung0510.github.io/Ulis/` qua [.github/workflows/deploy.yml](.github/workflows/deploy.yml).

@@ -4,6 +4,8 @@ export interface SupportResourceItem {
   id: string;
   title: string;
   description: string;
+  address?: string;
+  email?: string;
   phone?: string;
   hours?: string;
   status: ContentStatus;
@@ -15,7 +17,7 @@ export interface SupportContent {
 }
 
 export const supportContentVi: SupportContent = {
-  status: 'placeholder',
+  status: 'final',
   resources: [
     {
       id: '115',
@@ -36,10 +38,12 @@ export const supportContentVi: SupportContent = {
     },
     {
       id: 'ulis-counseling',
-      title: 'Liên hệ tham vấn tại ULIS (thông tin chờ bổ sung)',
+      title: 'Trung tâm tư vấn và phát triển cá nhân UPC',
       description:
-        'Khu vực này dành để nhóm điền email, phòng tiếp đón hoặc lịch trực chính thức của đơn vị tham vấn tại Trường Đại học Ngoại ngữ, ĐHQGHN.',
-      status: 'placeholder',
+        'Điểm tựa lắng nghe và tham vấn trực tiếp dành cho sinh viên Trường Đại học Ngoại ngữ – Đại học Quốc gia Hà Nội.',
+      address: 'Phòng 400, Giảng đường B2, Trường Đại học Ngoại ngữ – ĐHQGHN',
+      email: 'Upc.tlgd.ulis@gmail.com',
+      status: 'final',
     },
   ],
 };

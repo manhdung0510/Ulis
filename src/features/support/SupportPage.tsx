@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Mail, MapPin } from 'lucide-react';
 import { buttonClasses } from '@/components/ui/buttonStyles';
 import { Card } from '@/components/ui/Card';
 import { DemoNotice } from '@/components/ui/DemoNotice';
@@ -39,16 +40,29 @@ export default function SupportPage() {
                 </div>
 
                 <p className="text-sm leading-relaxed text-muted">{item.description}</p>
+
+                {item.address && (
+                  <p className="flex items-start gap-2 rounded-sm border border-border-subtle bg-paper px-3 py-2 text-xs leading-relaxed text-ink">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span>{item.address}</span>
+                  </p>
+                )}
               </div>
 
-              {item.phone && (
-                <div>
+              <div className="flex flex-wrap gap-2">
+                {item.phone && (
                   <a href={`tel:${item.phone}`} className={buttonClasses('primary')}>
                     <PhoneIcon size={16} />
                     <span>{t('support.callAction', { phone: item.phone })}</span>
                   </a>
-                </div>
-              )}
+                )}
+                {item.email && (
+                  <a href={`mailto:${item.email}`} className={buttonClasses('primary')}>
+                    <Mail className="h-4 w-4" aria-hidden="true" />
+                    <span>{item.email}</span>
+                  </a>
+                )}
+              </div>
             </Card>
           </li>
         ))}

@@ -59,7 +59,9 @@ export function ExerciseSummaryView({
     : [];
 
   const emotionGroupLabel = summary.emotionGroup
-    ? exercisesContent.emotionAwareness.groups.find((g) => g.id === summary.emotionGroup)?.label
+    ? summary.emotionGroup === 'other'
+      ? exercisesContent.emotionAwareness.otherOption.label
+      : exercisesContent.emotionAwareness.groups.find((g) => g.id === summary.emotionGroup)?.label
     : undefined;
 
   return (
@@ -231,6 +233,24 @@ export function ExerciseSummaryView({
                     {b}
                   </Tag>
                 ))}
+              </dd>
+            </div>
+          )}
+
+          {((summary.postEmotions && summary.postEmotions.length > 0) || summary.postEmotionCustom) && (
+            <div>
+              <dt className="text-xs font-medium text-muted">
+                {t('exercises.postEmotionsSummaryLabel')}
+              </dt>
+              <dd className="mt-1.5 flex flex-wrap gap-1.5">
+                {(summary.postEmotions ?? []).map((pe) => (
+                  <Tag key={pe} tone="secondary">
+                    {pe}
+                  </Tag>
+                ))}
+                {summary.postEmotionCustom && (
+                  <Tag tone="primary">{summary.postEmotionCustom}</Tag>
+                )}
               </dd>
             </div>
           )}

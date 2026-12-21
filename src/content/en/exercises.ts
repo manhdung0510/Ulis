@@ -5,33 +5,33 @@ export const exercisesContentEn: ExercisesContent = {
   thoughtRecord: {
     steps: {
       situation: {
-        title: '1. The situation',
+        title: '1. What just happened that weighed on you?',
         instruction:
-          'Briefly describe the objective facts as if a camera recorded them: what happened, where, when, and with whom.',
+          'Briefly record the situation, timing, or specific event that sparked this feeling.',
         label: 'Situation',
         placeholder:
-          'For example: Wednesday morning right before my speaking presentation, my heart started racing and I forgot my opening line...',
+          'For example: Wednesday morning right before my speaking presentation, my heart raced and I forgot my opening line...',
         example:
           'Yesterday afternoon in the library, I saw my midterm grade was 6.5 when I had aimed for 8.0.',
       },
       thoughtEmotion: {
-        title: '2. Automatic thought and emotion',
+        title: '2. What emotion & automatic thought showed up?',
         instruction:
-          'In that moment, what thought flashed through your mind? Which emotion stood out most, and how strong was it?',
+          'Pause to pick a Plutchik emotion (or sketch freely) and jot down the first thought that flashed through your mind.',
         thoughtLabel: 'What went through my mind',
         thoughtPlaceholder: 'For example: "I am terrible at this, I am going to fail the final..."',
         emotionLabel: 'Strongest emotion in that moment',
         intensityLabel: 'Initial emotion intensity (1–5)',
-        example: 'Thought: "I am not making any progress." Emotion: Anxious (4/5).',
+        example: 'Thought: "I am not making any progress." Emotion: Fear (Apprehension).',
       },
       distortions: {
-        title: '3. Spot thinking patterns',
+        title: '3. Does this thought reflect any cognitive pattern?',
         instruction:
-          'Notice whether the thought above reflects any of these common thinking patterns. Select all that fit, or choose "I\'m not sure yet".',
+          'Browse the 4 grouped tabs of thinking patterns below, or choose "I\'m not sure yet" for a quick 2-step guide.',
         unsureLabel: "I'm not sure yet",
-        unsureDescription: 'It is completely fine if you do not want to label the thought right now.',
+        unsureDescription: 'Open a gentle 2-step helper to narrow down 1–2 closest patterns.',
         example:
-          'Thinking "I am not making any progress" from one quiz could reflect "Overgeneralization" or "All-or-nothing thinking".',
+          'Thinking "I am not making any progress" from one quiz could reflect "Overgeneralization" or "All-or-Nothing Thinking".',
       },
       evidence: {
         title: '4. Examine the evidence',
@@ -46,13 +46,13 @@ export const exercisesContentEn: ExercisesContent = {
           'For: 6.5 is below my target. Against: I passed comfortably, and my pronunciation got positive feedback earlier this month.',
       },
       reframe: {
-        title: '5. Write a more balanced thought',
+        title: '5. Write a balanced thought & notice the shift',
         instruction:
-          'Combine both sides into a statement that is fair, realistic, and kind toward yourself. Then re-rate the emotion intensity.',
+          'Use any prompt frame below to craft a kinder thought, then re-rate tension and select how you feel now.',
         balancedLabel: 'More balanced thought',
         balancedPlaceholder:
           'For example: "A 6.5 is lower than I hoped, and it shows me what to review—it does not mean I am incapable."',
-        afterIntensityLabel: 'Emotion intensity after reframing (1–5)',
+        afterIntensityLabel: 'Tension level after reframing (1–5)',
         example:
           '"This result is not what I aimed for, yet one midterm does not define the whole semester. I can ask my lecturer or a classmate about the parts I missed."',
       },
@@ -63,7 +63,7 @@ export const exercisesContentEn: ExercisesContent = {
       thought: {
         title: '1. Write down one sticky thought',
         instruction:
-          'Put down the exact sentence or thought that keeps circling in your head right now.',
+          'Tap a ULIS context chip or thought starter if you feel stuck, then finish the thought running through your mind.',
         label: 'Thought I want to examine',
         placeholder: 'For example: "They did not reply to my message, so they must be upset with me."',
         example:
@@ -72,10 +72,10 @@ export const exercisesContentEn: ExercisesContent = {
       pickDistortion: {
         title: '2. Which pattern sounds closest?',
         instruction:
-          'Skim through the 10 common thinking patterns and pick the one that feels closest to what you wrote.',
+          'Browse the 12 thinking patterns grouped across 4 clean tabs, or click "I\'m not sure yet" for a 2-step helper.',
         unsureLabel: "I'm not sure yet",
-        unsureDescription: 'Still show me a gentle reflection question to help look at it calmly.',
-        example: 'Assuming what others think without checking is often "Jumping to conclusions".',
+        unsureDescription: 'Open a gentle 2-step helper to narrow down 1–2 patterns.',
+        example: 'Assuming what others think without checking is often "Mind Reading".',
       },
       reflect: {
         title: '3. A gentle reflection prompt',
@@ -142,7 +142,7 @@ export const exercisesContentEn: ExercisesContent = {
       rewrite: {
         title: '3. Write a more balanced thought',
         instruction:
-          'Using the questions you chose, try rephrasing the original thought into something fairer and more grounded.',
+          'Use the questions you selected and the 3 prompt frames below to rephrase your thought into something fairer.',
         selectedPromptsHeading: 'Questions you chose as prompts',
         label: 'More balanced thought',
         placeholder:
@@ -152,7 +152,7 @@ export const exercisesContentEn: ExercisesContent = {
       afterIntensity: {
         title: '4. Check in with your feeling now',
         instruction:
-          'After writing that out, where does the intensity sit now? (It is completely okay if it has not dropped right away.)',
+          'After writing that out, where does the tension sit and what lighter feelings show up now?',
         label: 'Current emotion intensity (1–5)',
         example:
           'Sometimes intensity shifts just one step from 4 to 3—that small bit of breathing room still counts.',
@@ -162,37 +162,59 @@ export const exercisesContentEn: ExercisesContent = {
   emotionAwareness: {
     groups: [
       {
-        id: 'calm-warm',
-        label: 'Calm / Pleasant',
-        description: 'Feelings of ease, warmth, relief, or quiet gratitude.',
-        words: ['Peaceful', 'Relieved', 'Warm', 'Content', 'Curious', 'Grateful', 'Grounded'],
+        id: 'joy',
+        label: 'Joy',
+        description: 'Warm, uplifted, smiling, eager to share.',
+        words: ['Serenity', 'Joy', 'Ecstasy'],
       },
       {
-        id: 'anxious-tense',
-        label: 'Anxious / Restless',
-        description: 'Feelings of unease, nervousness, pressure, or fear of slipping up.',
-        words: ['Nervous', 'Restless', 'Uneasy', 'Pressured', 'Overwhelmed', 'Self-conscious', 'On edge'],
+        id: 'trust',
+        label: 'Trust',
+        description: 'Safe, open, grounded, unguarded.',
+        words: ['Acceptance', 'Trust', 'Admiration'],
       },
       {
-        id: 'heavy-sad',
-        label: 'Low / Sad',
-        description: 'Feelings of disappointment, loneliness, heaviness, or low energy.',
-        words: ['Disappointed', 'Lonely', 'Hurt', 'Discouraged', 'Down', 'Empty', 'Homesick'],
+        id: 'fear',
+        label: 'Fear',
+        description: 'Uneasy, worried, restless, fast heartbeat.',
+        words: ['Apprehension', 'Fear', 'Terror'],
       },
       {
-        id: 'frustrated-angry',
-        label: 'Frustrated / Irritated',
-        description: 'Feelings of annoyance, unfairness, helplessness, or tension.',
-        words: ['Frustrated', 'Irritable', 'Helpless', 'Annoyed', 'Let down', 'Stressed'],
+        id: 'surprise',
+        label: 'Surprise',
+        description: 'Caught off guard, wide-eyed, curious.',
+        words: ['Distraction', 'Surprise', 'Amazement'],
       },
       {
-        id: 'tired-confused',
-        label: 'Tired / Unsure',
-        description:
-          'Feelings of low battery, mental fog, uncertainty, or being pulled in many directions.',
-        words: ['Drained', 'Sleepy', 'Foggy', 'Confused', 'Torn', 'Stretched thin'],
+        id: 'sadness',
+        label: 'Sadness',
+        description: 'Let down, quiet, wanting space.',
+        words: ['Pensiveness', 'Sadness', 'Grief'],
+      },
+      {
+        id: 'disgust',
+        label: 'Disgust',
+        description: 'Drained, averse, wanting distance.',
+        words: ['Boredom', 'Disgust', 'Loathing'],
+      },
+      {
+        id: 'anger',
+        label: 'Anger',
+        description: 'Flushed, frustrated, frowning, tense.',
+        words: ['Annoyance', 'Anger', 'Rage'],
+      },
+      {
+        id: 'anticipation',
+        label: 'Anticipation',
+        description: 'Eager, alert, planning, expectant.',
+        words: ['Interest', 'Anticipation', 'Vigilance'],
       },
     ],
+    otherOption: {
+      id: 'other',
+      label: 'Other / Unclear emotion',
+      description: 'For moments that feel mixed, foggy, or easier to sketch than put into words.',
+    },
     bodySensations: [
       { id: 'shoulders', label: 'Tightness in shoulders or neck' },
       { id: 'heartbeat', label: 'Fast or pounding heartbeat' },
@@ -205,14 +227,14 @@ export const exercisesContentEn: ExercisesContent = {
     ],
     steps: {
       group: {
-        title: '1. Choose the broad emotion family',
-        instruction: 'Start with a wide area before zooming in on more specific words.',
-        example: 'Before a deadline, "Anxious / Restless" might feel closest.',
+        title: '1. Choose the Plutchik emotion branch',
+        instruction: 'Pick one of the 8 Plutchik branches, or choose "Other" to write or sketch freely.',
+        example: 'Before a deadline, "Fear" or "Anticipation" might feel closest.',
       },
       words: {
-        title: '2. Name it more specifically',
-        instruction: 'Select one or more words that best capture what is happening inside.',
-        example: 'Instead of just "sad", you might realize it is closer to "disappointed" or "homesick".',
+        title: '2. Pinpoint the intensity or draw it out',
+        instruction: 'Select mild, moderate, or strong with body cues—or express freely if you chose Other.',
+        example: 'Within Fear, "Apprehension" feels much gentler than "Terror".',
       },
       body: {
         title: '3. Notice signals in your body',
@@ -221,7 +243,7 @@ export const exercisesContentEn: ExercisesContent = {
       },
       context: {
         title: '4. What seems connected to this feeling?',
-        instruction: 'Jot down the context or event linked to what you are noticing.',
+        instruction: 'Tap a ULIS context chip or jot down the event linked to what you are noticing.',
         label: 'Connected context',
         placeholder:
           'For example: I have been studying nonstop for three classes since morning and still have readings left...',

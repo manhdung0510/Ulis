@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { Download, FileDown, Palette, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { buttonClasses } from '@/components/ui/buttonStyles';
 import { Card } from '@/components/ui/Card';
@@ -13,14 +14,28 @@ import { useToast } from '@/components/ui/useToast';
 import { EmotionIcon } from '@/components/illustration/EmotionIcons';
 import { InkDivider } from '@/components/illustration/InkDivider';
 import { DeleteAllDataDialog } from '@/components/layout/DeleteAllDataDialog';
+import { ColoringSvgTemplate } from '@/components/experience/ColoringSvgTemplate';
+import { JournalAnalyticsSection } from '@/components/journal/JournalAnalyticsSection';
+import { MonthlyColorGrid } from '@/components/journal/MonthlyColorGrid';
 import { exercisesMetaVi } from '@/content/vi/exercisesMeta';
 import { exercisesMetaEn } from '@/content/en/exercisesMeta';
+import { plutchikContentEn } from '@/content/en/plutchik';
+import { plutchikContentVi } from '@/content/vi/plutchik';
 import { ExerciseSummaryView } from '@/features/exercises/engine/ExerciseSummaryView';
+import { demoSeedService } from '@/services/demoSeedService';
+import { experienceService } from '@/services/experienceService';
 import { journalService } from '@/services/journalService';
 import { moodService } from '@/services/moodService';
 import { clearAllUserDataInStorage } from '@/services/storage';
 import { formatDisplayDate } from '@/utils/date';
-import type { AppLanguage, ExerciseEntry, MoodCheckin } from '@/types/domain';
+import { exportSvgArtworkTo916Png } from '@/utils/exportArtworkPng';
+import { mapLegacyEmotionToPlutchik } from '@/utils/plutchik';
+import type {
+  AppLanguage,
+  ColoringArtworkEntry,
+  ExerciseEntry,
+  MoodCheckin,
+} from '@/types/domain';
 
 type JournalFilter = 'all' | 'checkin' | 'exercise';
 
@@ -33,11 +48,14 @@ export default function JournalPage() {
   const { showToast } = useToast();
   const lang: AppLanguage = i18n.language === 'en' ? 'en' : 'vi';
   const exercisesMeta = (lang === 'en' ? exercisesMetaEn : exercisesMetaVi).items;
+  const plutchikContent = lang === 'en' ? plutchikContentEn : plutchikContentVi;
 
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<JournalFilter>('all');
   const [checkins, setCheckins] = useState<MoodCheckin[]>([]);
   const [exercises, setExercises] = useState<ExerciseEntry[]>([]);
+  const [artworks, setArtworks] = useState<ColoringArtworkEntry[]>([]);
+  const [waterDrops, setWaterDrops] = useState(0);
   const [selectedItem, setSelectedItem] = useState<TimelineItem | null>(null);
   const [itemToDelete, setItemToDelete] = useState<TimelineItem | null>(null);
   const [deletingItem, setDeletingItem] = useState(false);
@@ -46,12 +64,15 @@ export default function JournalPage() {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [moodList, exerciseList] = await Promise.all([
+      const [moodList, exerciseList, artList] = await Promise.all([
         moodService.getAll(),
         journalService.getAll(),
+        experienceService.getArtworks(),
       ]);
       setCheckins(moodList);
       setExercises(exerciseList);
+      setArtworks(artList);
+      setWaterDrops(experienceService.getGardenState().waterDrops);
     } finally {
       setLoading(false);
     }
@@ -62,6 +83,8 @@ export default function JournalPage() {
     const handleReset = () => {
       setCheckins([]);
       setExercises([]);
+      setArtworks([]);
+      setWaterDrops(0);
       setSelectedItem(null);
       setItemToDelete(null);
     };
@@ -115,28 +138,157 @@ export default function JournalPage() {
     }
   };
 
+  const handleDeleteArtwork = async (artId: string) => {
+    await experienceService.deleteArtwork(artId);
+    setArtworks((prev) => prev.filter((item) => item.id !== artId));
+    showToast(t('journal.deletedArtworkToast'));
+  };
+
+  const handleDownloadArtwork = async (artId: string) => {
+    const svgEl = document.getElementById(`artwork-svg-${artId}`);
+    if (!(svgEl instanceof SVGSVGElement)) return;
+    const exported = await exportSvgArtworkTo916Png(svgEl);
+    if (!exported) {
+      showToast(t('experience.coloringExportFallbackToast'));
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = exported.dataUrl;
+    link.download = exported.filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    showToast(t('experience.coloringExportedToast', { title: exported.title }));
+  };
+
   const handleDeleteAll = () => {
     clearAllUserDataInStorage();
     setCheckins([]);
     setExercises([]);
+    setArtworks([]);
+    setWaterDrops(0);
     setSelectedItem(null);
     showToast(t('journal.deleteAllSuccessToast'));
     window.dispatchEvent(new CustomEvent('hoa:data-reset'));
   };
 
+  const handleLoadShowcaseData = async () => {
+    demoSeedService.seedSevenDays();
+    await loadAll();
+    showToast(t('journal.loadShowcaseSuccessToast'));
+  };
+
   return (
     <div className="space-y-8">
-      <header className="space-y-2">
-        <h1 className="font-serif text-3xl font-semibold text-ink">{t('journal.pageTitle')}</h1>
-        <p className="max-w-2xl text-base text-muted">{t('journal.pageIntro')}</p>
+      <div className="hidden print-only border-b border-border-subtle pb-3">
+        <p className="font-serif text-xl font-semibold text-ink">{t('journal.printHeading')}</p>
+        <p className="text-xs text-muted">{t('demo.disclaimer')}</p>
+      </div>
+
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-2">
+          <h1 className="font-serif text-3xl font-semibold text-ink">{t('journal.pageTitle')}</h1>
+          <p className="max-w-2xl text-base text-muted">{t('journal.pageIntro')}</p>
+        </div>
+
+        <Button
+          variant="primary"
+          onClick={() => window.print()}
+          className="no-print shrink-0"
+        >
+          <FileDown className="h-4 w-4" aria-hidden="true" />
+          <span>{t('journal.exportPdfBtn')}</span>
+        </Button>
       </header>
 
-      <Tabs
-        items={filterTabs}
-        activeId={filter}
-        onChange={setFilter}
-        ariaLabel={t('journal.pageTitle')}
-      />
+      {/* Analytics Modules: Delta %, Plutchik + Top 3 Distortions, Weekly Insight Letter */}
+      {!loading && (
+        <JournalAnalyticsSection
+          checkins={checkins}
+          exercises={exercises}
+          waterDrops={waterDrops}
+          lang={lang}
+        />
+      )}
+
+      {/* 31-day monthly mood coloring log */}
+      {!loading && <MonthlyColorGrid checkins={checkins} lang={lang} />}
+
+      {/* Coloring Artwork Gallery */}
+      {!loading && (
+        <section aria-label={t('journal.artworkGalleryTitle')} className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Palette className="h-5 w-5 text-primary" aria-hidden="true" />
+              <h2 className="font-serif text-xl font-semibold text-ink">
+                {t('journal.artworkGalleryTitle')}
+              </h2>
+            </div>
+            <Link to="/trai-nghiem" className={`${buttonClasses('quiet')} no-print`}>
+              <span>{t('journal.openColoringLink')}</span>
+            </Link>
+          </div>
+
+          {artworks.length === 0 ? (
+            <Card tone="paper" className="print-card text-sm text-muted">
+              {t('journal.artworkGalleryEmpty')}
+            </Card>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {artworks.map((art) => (
+                <Card key={art.id} tone="surface" className="print-card flex flex-col justify-between gap-3">
+                  <div className="space-y-2">
+                    <div className="overflow-hidden rounded-sm border border-border-subtle bg-paper p-2">
+                      <ColoringSvgTemplate
+                        svgId={`artwork-svg-${art.id}`}
+                        templateId={art.templateId}
+                        regionColors={art.regionColors}
+                        customSliceLabel={art.customLabels?.['slice-5']}
+                        readOnly
+                        className="mx-auto max-h-48"
+                      />
+                    </div>
+                    <h3 className="font-serif text-base font-semibold text-ink">{art.title}</h3>
+                    <p className="text-xs text-muted">
+                      {formatDisplayDate(art.createdAt, lang, true)}
+                    </p>
+                  </div>
+
+                  <div className="no-print flex flex-wrap gap-2 border-t border-border-subtle pt-3">
+                    <Button
+                      variant="secondary"
+                      onClick={() => void handleDownloadArtwork(art.id)}
+                      className="!px-3 text-xs"
+                    >
+                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{t('journal.downloadArtworkBtn')}</span>
+                    </Button>
+                    <Button
+                      variant="quiet"
+                      onClick={() => void handleDeleteArtwork(art.id)}
+                      className="!px-3 text-xs text-primary"
+                    >
+                      <TrashIcon size={15} />
+                      <span>{t('common.delete')}</span>
+                    </Button>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      <InkDivider />
+
+      <div className="no-print">
+        <Tabs
+          items={filterTabs}
+          activeId={filter}
+          onChange={setFilter}
+          ariaLabel={t('journal.pageTitle')}
+        />
+      </div>
 
       {loading ? (
         <Card tone="sand">
@@ -159,30 +311,34 @@ export default function JournalPage() {
           {timeline.map((item) => {
             if (item.kind === 'checkin') {
               const mood = item.data;
+              const mapped = mood.plutchik ?? mapLegacyEmotionToPlutchik(mood.emotion, mood.intensity);
+              const nuanceLabel = plutchikContent.branches[mapped.primaryBranch].levels[mapped.level].label;
+              const dyadName = mapped.dyadId ? plutchikContent.dyads[mapped.dyadId].name : null;
               return (
                 <li key={item.id}>
-                  <Card tone="surface" className="flex h-full flex-col justify-between gap-3">
+                  <Card tone="surface" className="print-card flex h-full flex-col justify-between gap-3">
                     <div className="space-y-3">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="flex items-start gap-3">
                           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-border-subtle bg-sand text-primary">
                             <EmotionIcon
                               emotion={mood.emotion}
-                              label={t(`emotions.${mood.emotion}`)}
+                              label={nuanceLabel}
                               size={22}
                             />
                           </div>
                           <div className="space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
                               <Tag tone="secondary">{t('journal.typeCheckin')}</Tag>
+                              {dyadName && <Tag tone="primary">{dyadName}</Tag>}
                               <span className="text-xs text-muted">
                                 {formatDisplayDate(mood.dateKey, lang)}
                               </span>
                             </div>
                             <h2 className="font-serif text-lg font-semibold text-ink">
-                              {t(`emotions.${mood.emotion}`)} ·{' '}
+                              {nuanceLabel} ·{' '}
                               <span className="font-sans text-sm font-normal text-muted">
-                                {t('home.todayIntensity', { level: mood.intensity })}
+                                {plutchikContent.branches[mapped.primaryBranch].name} ({t('home.todayIntensity', { level: mood.intensity })})
                               </span>
                             </h2>
                           </div>
@@ -192,7 +348,7 @@ export default function JournalPage() {
                       {mood.note && <p className="line-clamp-2 text-sm text-muted">{mood.note}</p>}
                     </div>
 
-                    <div className="flex flex-wrap gap-2 border-t border-border-subtle pt-3">
+                    <div className="no-print flex flex-wrap gap-2 border-t border-border-subtle pt-3">
                       <Button
                         variant="secondary"
                         onClick={() => setSelectedItem(item)}
@@ -225,7 +381,7 @@ export default function JournalPage() {
 
             return (
               <li key={item.id}>
-                <Card tone="surface" className="flex h-full flex-col justify-between gap-3">
+                <Card tone="surface" className="print-card flex h-full flex-col justify-between gap-3">
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <Tag tone="primary">{t('journal.typeExercise')}</Tag>
@@ -237,7 +393,7 @@ export default function JournalPage() {
                     {preview && <p className="line-clamp-2 text-sm text-muted">{preview}</p>}
                   </div>
 
-                  <div className="flex flex-wrap gap-2 border-t border-border-subtle pt-3">
+                  <div className="no-print flex flex-wrap gap-2 border-t border-border-subtle pt-3">
                     <Button
                       variant="secondary"
                       onClick={() => setSelectedItem(item)}
@@ -262,9 +418,9 @@ export default function JournalPage() {
         </ul>
       )}
 
-      <InkDivider />
+      <InkDivider className="no-print" />
 
-      <section aria-label={t('journal.dangerZoneTitle')}>
+      <section aria-label={t('journal.dangerZoneTitle')} className="no-print">
         <Card tone="sand" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="space-y-1">
             <h2 className="font-serif text-lg font-semibold text-ink">
@@ -272,13 +428,23 @@ export default function JournalPage() {
             </h2>
             <p className="max-w-xl text-sm text-muted">{t('journal.dangerZoneBody')}</p>
           </div>
-          <Button
-            variant="secondary"
-            onClick={() => setDeleteAllOpen(true)}
-            className="shrink-0 border-primary/50 text-primary hover:bg-primary-soft"
-          >
-            {t('journal.deleteAllButton')}
-          </Button>
+          <div className="flex flex-wrap gap-2.5">
+            <Button
+              variant="quiet"
+              onClick={() => void handleLoadShowcaseData()}
+              className="shrink-0"
+            >
+              <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span>{t('journal.loadShowcaseButton')}</span>
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => setDeleteAllOpen(true)}
+              className="shrink-0 border-primary/50 text-primary hover:bg-primary-soft"
+            >
+              {t('journal.deleteAllButton')}
+            </Button>
+          </div>
         </Card>
       </section>
 

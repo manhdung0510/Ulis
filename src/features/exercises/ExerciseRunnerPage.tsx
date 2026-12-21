@@ -17,6 +17,7 @@ import {
 import { ExerciseStepRenderer } from '@/features/exercises/engine/ExerciseStepRenderer';
 import { ExerciseSummaryView } from '@/features/exercises/engine/ExerciseSummaryView';
 import { journalService } from '@/services/journalService';
+import { moodService } from '@/services/moodService';
 import type { AppLanguage, ExerciseAnswers, ExerciseId } from '@/types/domain';
 
 const VALID_IDS: ExerciseId[] = [
@@ -74,12 +75,34 @@ export default function ExerciseRunnerPage() {
     if (draft && Object.keys(draft.answers).length > 0) {
       setPendingDraftStep(draft.currentStepIndex);
       setPendingDraftAnswers(draft.answers);
+      setAnswers({});
     } else {
       setPendingDraftStep(null);
       setPendingDraftAnswers(null);
+
+      // Auto-fill from today's Check-in trigger / note / Plutchik emotion
+      const prefill = moodService.getPrefillForExercise();
+      if (prefill) {
+        const prefillText = [prefill.trigger, prefill.note].filter(Boolean).join(' — ');
+        const initial: ExerciseAnswers = {};
+        if (prefillText) {
+          if (exerciseId === 'thought-record') initial.situation = prefillText;
+          if (exerciseId === 'emotion-awareness') initial.relatedContext = prefillText;
+          if (exerciseId === 'distortion-spotter') initial.initialThought = prefillText;
+        }
+        if (exerciseId === 'thought-record') {
+          initial.emotionBefore = {
+            emotion: prefill.emotion,
+            intensity: prefill.intensity,
+            plutchik: prefill.plutchik,
+          };
+        }
+        setAnswers(initial);
+      } else {
+        setAnswers({});
+      }
     }
     setStepIndex(0);
-    setAnswers({});
     setStepError('');
     setIsReviewing(false);
     setSavedToJournal(false);
@@ -140,13 +163,20 @@ export default function ExerciseRunnerPage() {
     }
 
     if (currentStep.requiredChoice) {
-      if (currentStep.type === 'choice-single') {
+      if (
+        currentStep.type === 'choice-single' ||
+        currentStep.type === 'distortions-4tabs-single'
+      ) {
         const val = answers[currentStep.answerKey];
         if (typeof val !== 'string' || val.trim() === '') {
           setStepError(t('exercises.requiredChoiceError'));
           return false;
         }
-      } else if (currentStep.type === 'choice-multi') {
+      } else if (
+        currentStep.type === 'choice-multi' ||
+        currentStep.type === 'distortions-4tabs-multi' ||
+        currentStep.type === 'emotion-branch-detail'
+      ) {
         const list = Array.isArray(answers[currentStep.answerKey])
           ? (answers[currentStep.answerKey] as string[])
           : [];
@@ -173,15 +203,20 @@ export default function ExerciseRunnerPage() {
     if (currentStep?.type === 'emotion' && !nextAnswers[currentStep.answerKey]) {
       nextAnswers = {
         ...nextAnswers,
-        [currentStep.answerKey]: { emotion: 'anxious', intensity: 3 },
+        [currentStep.answerKey]: {
+          emotion: 'fear',
+          intensity: 3,
+          plutchik: { primaryBranch: 'fear', level: 2 },
+        },
       };
       setAnswers(nextAnswers);
-    } else if (currentStep?.type === 'scale') {
+    } else if (
+      (currentStep?.type === 'scale' || currentStep?.type === 'post-reframe') &&
+      typeof nextAnswers[currentStep.scaleKey ?? currentStep.answerKey] !== 'number'
+    ) {
       const sKey = currentStep.scaleKey ?? currentStep.answerKey;
-      if (typeof nextAnswers[sKey] !== 'number') {
-        nextAnswers = { ...nextAnswers, [sKey]: 3 };
-        setAnswers(nextAnswers);
-      }
+      nextAnswers = { ...nextAnswers, [sKey]: 3 };
+      setAnswers(nextAnswers);
     }
 
     if (stepIndex < definition.steps.length - 1) {

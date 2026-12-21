@@ -4,9 +4,9 @@ export const buttonVariantClasses: Record<ButtonVariant, string> = {
   primary:
     'cursor-pointer bg-primary text-[var(--on-primary)] hover:bg-primary-hover border border-transparent shadow-soft active:translate-y-[0.5px]',
   secondary:
-    'cursor-pointer bg-sand text-ink hover:bg-[#E6DCCB] border border-border-strong shadow-soft active:translate-y-[0.5px]',
+    'cursor-pointer bg-sand text-ink hover:bg-primary-soft border border-border-strong shadow-soft active:translate-y-[0.5px]',
   quiet:
-    'cursor-pointer bg-paper/70 text-ink hover:bg-sand border border-border-subtle hover:border-border-strong',
+    'cursor-pointer bg-surface/90 text-ink hover:bg-sand border border-border-subtle hover:border-border-strong',
 };
 
 export function buttonClasses(variant: ButtonVariant = 'primary', className = ''): string {

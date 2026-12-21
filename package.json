@@ -7,15 +7,24 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "postbuild": "node scripts/sync-status.mjs --from-npm-hook --check build --status pass --summary \"Build dist/ thành công\"",
     "preview": "vite preview",
     "lint": "eslint .",
+    "postlint": "node scripts/sync-status.mjs --from-npm-hook --check lint --status pass --summary \"0 lỗi, 0 cảnh báo ESLint\"",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "posttest": "node scripts/sync-status.mjs --from-npm-hook --check test --status pass --summary \"Vitest pass\"",
+    "test:watch": "vitest",
+    "status:sync": "node scripts/sync-status.mjs",
+    "status:event": "node scripts/sync-status.mjs",
+    "qa:gate": "node scripts/qa-gate.mjs"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.0",
     "@fontsource/lora": "^5.3.0",
+    "canvas-confetti": "^1.9.4",
     "i18next": "^23.16.8",
+    "lucide-react": "^1.94.0",
+    "perfect-freehand": "^1.2.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-i18next": "^15.7.4",
@@ -25,6 +34,7 @@
     "@eslint/js": "^9.39.5",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
+    "@types/canvas-confetti": "^1.9.0",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "^4.7.0",

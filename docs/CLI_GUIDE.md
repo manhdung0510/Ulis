@@ -52,12 +52,15 @@ npm run preview                          # Mở web chạy cục bộ từ dist/
 
 ---
 
-## 3. Lệnh chạy thử lúc phát triển & kiểm tra riêng lẻ
+## 3. Lệnh chạy thử lúc phát triển, kiểm tra & xem bảng Sức khỏe Hệ thống
 
 ```powershell
 cd C:\Ulis                               # Di chuyển vào thư mục gốc dự án
 npm run dev                              # Chạy server phát triển ở máy cá nhân (thường tại http://localhost:5173)
 npx tsc --noEmit                         # Chỉ kiểm tra lỗi kiểu TypeScript (không xuất tệp ra dist/)
+npm run qa:gate                          # Chạy đủ 4 cổng kiểm tra (test, lint, tsc, build) và tự cập nhật hoa-status.html
+npm run status:sync                      # Quét lại nhanh tệp nguồn/từ cấm/ảnh WebP/Git và làm mới hoa-status.html
+start hoa-status.html                    # Mở bảng theo dõi sức khỏe & tiến độ chỉ-xem (nhấn F5 trên trình duyệt để cập nhật)
 ```
 
 ---

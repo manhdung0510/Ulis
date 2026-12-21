@@ -2,6 +2,7 @@ import { Suspense, lazy, useEffect } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AppLayout } from '@/components/layout/AppLayout';
+import { SplashIntro } from '@/components/layout/SplashIntro';
 import { ToastProvider } from '@/components/ui/Toast';
 import { useToast } from '@/components/ui/useToast';
 import { FEATURES } from '@/config/features';
@@ -10,6 +11,7 @@ const HomePage = lazy(() => import('@/features/home/HomePage'));
 const CheckinPage = lazy(() => import('@/features/checkin/CheckinPage'));
 const ExercisesPage = lazy(() => import('@/features/exercises/ExercisesPage'));
 const ExerciseRunnerPage = lazy(() => import('@/features/exercises/ExerciseRunnerPage'));
+const ExperiencePage = lazy(() => import('@/features/experience/ExperiencePage'));
 const JournalPage = lazy(() => import('@/features/journal/JournalPage'));
 const ConsultPage = lazy(() => import('@/features/consult/ConsultPage'));
 const SupportPage = lazy(() => import('@/features/support/SupportPage'));
@@ -44,6 +46,7 @@ export function App() {
   return (
     <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <ToastProvider>
+        <SplashIntro />
         <AppLayout>
           <Suspense fallback={<RouteLoadingFallback />}>
             <Routes>
@@ -51,6 +54,7 @@ export function App() {
               <Route path="/check-in" element={<CheckinPage />} />
               <Route path="/bai-tap" element={<ExercisesPage />} />
               <Route path="/bai-tap/:id" element={<ExerciseRunnerPage />} />
+              <Route path="/trai-nghiem" element={<ExperiencePage />} />
               <Route path="/nhat-ky" element={<JournalPage />} />
               <Route path="/tham-van" element={<ConsultPage />} />
               {FEATURES.supportPage && <Route path="/ho-tro" element={<SupportPage />} />}

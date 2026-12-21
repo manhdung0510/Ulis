@@ -1,34 +1,34 @@
 /*
- * Design tokens cho dự án Họa
- * Nhóm có thể chỉnh sửa bảng màu, phông chữ, bo góc và đổ bóng tại đây
- * mà không cần sửa code trong các component.
+ * Design tokens cho dự án Họa v2 (Navy Blue Brand Palette)
+ * Đồng bộ với sổ tay vật lý Họa và chuẩn tương phản WCAG AA (>= 4.5:1 chữ thường, >= 3:1 viền).
  */
 
 :root {
-  /* Màu nền giấy ấm và bề mặt */
-  --bg-paper: #FAF6EF;
-  --bg-sand: #F0E8DA;
-  --bg-surface: #FFFDF9;
+  /* Màu nền sáng sạch cho vùng đọc dài & biểu mẫu CBT */
+  --bg-paper: #F5F7FC;
+  --bg-sand: #EAF0FB;
+  --bg-surface: #FFFFFF;
+  --bg-night-navy: #111D67;
 
-  /* Màu mực và chữ */
-  --text-ink: #2B2623;
-  --text-muted: #5C534D;
+  /* Màu mực và chữ (đạt WCAG AA >= 4.5:1 trên #FFFFFF / #F5F7FC / #EAF0FB) */
+  --text-ink: #111D67;
+  --text-muted: #43507A;
 
-  /* Tối đa 2 màu nhấn: đất nung đậm & xanh lá xám đậm */
-  --accent-primary: #A24A30;
-  --accent-primary-hover: #8B3D26;
-  --accent-primary-soft: #F4E4DE;
-  --on-primary: #FFFDF9;
+  /* Bảng màu nhấn Navy Blue (#111D67 .. #4C7CDC) */
+  --accent-primary: #2344DC;
+  --accent-primary-hover: #1E32B1;
+  --accent-primary-soft: #E5ECFC;
+  --on-primary: #FFFFFF;
 
-  --accent-secondary: #3A5A4B;
-  --accent-secondary-hover: #2E483C;
-  --accent-secondary-soft: #E3ECE7;
-  --on-secondary: #FFFDF9;
+  --accent-secondary: #3357C2;
+  --accent-secondary-hover: #1E32B1;
+  --accent-secondary-soft: #E8EEFA;
+  --on-secondary: #FFFFFF;
 
-  /* Đường kẻ vẽ tay / viền */
-  --border-subtle: #D8CDBE;
-  --border-strong: #8A7E72;
-  --focus-ring: #A24A30;
+  /* Đường kẻ, viền & focus ring (#4C7CDC đạt >= 3:1 trên nền sáng & tối) */
+  --border-subtle: #C9D6F2;
+  --border-strong: #4C7CDC;
+  --focus-ring: #2344DC;
 
   /* Kiểu chữ */
   --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -39,8 +39,8 @@
   --radius-md: 14px;
 
   /* Đổ bóng (2 mức rất nhẹ) */
-  --shadow-soft: 0 1px 2px rgba(43, 38, 35, 0.06);
-  --shadow-lifted: 0 4px 12px rgba(43, 38, 35, 0.08);
+  --shadow-soft: 0 1px 3px rgba(17, 29, 103, 0.08);
+  --shadow-lifted: 0 6px 18px rgba(17, 29, 103, 0.12);
 
   /* Thời gian chuyển động */
   --motion-fast: 150ms;

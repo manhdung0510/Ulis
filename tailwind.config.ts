@@ -8,6 +8,7 @@ export default {
         paper: 'var(--bg-paper)',
         sand: 'var(--bg-sand)',
         surface: 'var(--bg-surface)',
+        navy: 'var(--bg-night-navy)',
         ink: 'var(--text-ink)',
         muted: 'var(--text-muted)',
         primary: {

@@ -1,13 +1,22 @@
 import { FEATURES } from '@/config/features';
 import { checkinContentVi } from '@/content/vi/checkin';
-import type { EmotionId, ExerciseId, IntensityLevel, MoodCheckin } from '@/types/domain';
+import type {
+  CheckinPrefillSnapshot,
+  EmotionId,
+  ExerciseId,
+  IntensityLevel,
+  MoodCheckin,
+  PlutchikSelection,
+} from '@/types/domain';
 import { addDaysDateKey, getDateKeyInAppTz } from '@/utils/date';
+import { mapLegacyEmotionToPlutchik, plutchikLevelToIntensity } from '@/utils/plutchik';
 import { waitSimulatedDelay } from './delay';
 import { readStorageState, updateStorageState } from './storage';
 
 export interface SaveMoodCheckinInput {
   emotion: EmotionId;
-  intensity: IntensityLevel;
+  intensity?: IntensityLevel;
+  plutchik?: PlutchikSelection;
   note?: string;
 }
 
@@ -17,6 +26,7 @@ export interface IMoodService {
   getRecent(days?: number): Promise<MoodCheckin[]>;
   saveToday(input: SaveMoodCheckinInput): Promise<MoodCheckin>;
   deleteById(id: string): Promise<void>;
+  getPrefillForExercise(): CheckinPrefillSnapshot | null;
 }
 
 /**
@@ -61,6 +71,11 @@ export const moodService: IMoodService = {
     const nowIso = new Date().toISOString();
     const todayKey = getDateKeyInAppTz();
     const trimmedNote = input.note?.trim() || undefined;
+    const resolvedIntensity =
+      input.intensity ??
+      (input.plutchik ? plutchikLevelToIntensity(input.plutchik.level) : 3);
+    const resolvedPlutchik =
+      input.plutchik ?? mapLegacyEmotionToPlutchik(input.emotion, resolvedIntensity);
 
     let savedRecord: MoodCheckin | null = null;
     updateStorageState((prev) => {
@@ -69,33 +84,49 @@ export const moodService: IMoodService = {
         savedRecord = {
           ...existing,
           emotion: input.emotion,
-          intensity: input.intensity,
+          intensity: resolvedIntensity,
+          plutchik: resolvedPlutchik,
           note: trimmedNote,
           updatedAt: nowIso,
         };
-        return {
-          ...prev,
-          moodCheckins: prev.moodCheckins.map((item) =>
-            item.dateKey === todayKey ? savedRecord! : item
-          ),
+      } else {
+        savedRecord = {
+          id: `mood-${todayKey}-${Math.random().toString(36).slice(2, 7)}`,
+          dateKey: todayKey,
+          emotion: input.emotion,
+          intensity: resolvedIntensity,
+          plutchik: resolvedPlutchik,
+          note: trimmedNote,
+          createdAt: nowIso,
+          updatedAt: nowIso,
         };
       }
 
-      savedRecord = {
-        id: `mood-${todayKey}-${Math.random().toString(36).slice(2, 7)}`,
+      const prefill: CheckinPrefillSnapshot = {
         dateKey: todayKey,
         emotion: input.emotion,
-        intensity: input.intensity,
+        intensity: resolvedIntensity,
+        plutchik: resolvedPlutchik,
+        trigger: resolvedPlutchik.trigger,
         note: trimmedNote,
-        createdAt: nowIso,
         updatedAt: nowIso,
       };
 
+      const nextCheckins = existing
+        ? prev.moodCheckins.map((item) => (item.dateKey === todayKey ? savedRecord! : item))
+        : [savedRecord, ...prev.moodCheckins];
+
       return {
         ...prev,
-        moodCheckins: [savedRecord, ...prev.moodCheckins],
+        moodCheckins: nextCheckins,
+        checkinPrefill: prefill,
+        waterDrops: existing ? (prev.waterDrops ?? 0) : (prev.waterDrops ?? 0) + 1,
       };
     });
+
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('hoa:garden-updated'));
+    }
 
     if (!savedRecord) {
       throw new Error('Could not save mood check-in');
@@ -109,5 +140,24 @@ export const moodService: IMoodService = {
       ...prev,
       moodCheckins: prev.moodCheckins.filter((item) => item.id !== id),
     }));
+  },
+
+  getPrefillForExercise() {
+    const state = readStorageState();
+    const todayKey = getDateKeyInAppTz();
+    if (state.checkinPrefill && state.checkinPrefill.dateKey === todayKey) {
+      return state.checkinPrefill;
+    }
+    const todayCheckin = state.moodCheckins.find((item) => item.dateKey === todayKey);
+    if (!todayCheckin) return null;
+    return {
+      dateKey: todayCheckin.dateKey,
+      emotion: todayCheckin.emotion,
+      intensity: todayCheckin.intensity,
+      plutchik: todayCheckin.plutchik,
+      trigger: todayCheckin.plutchik?.trigger,
+      note: todayCheckin.note,
+      updatedAt: todayCheckin.updatedAt,
+    };
   },
 };
