@@ -176,13 +176,13 @@ export function AskQuestionDialog({
             <legend className="text-sm font-medium text-ink">
               {t('consult.visibilityLabel')}
             </legend>
-            <div className="grid gap-2">
+            <div className="grid gap-2.5">
               <label
                 className={[
-                  'flex min-h-[48px] cursor-pointer items-start gap-3 rounded-sm border p-3',
+                  'flex min-h-[48px] cursor-pointer items-start gap-3 rounded-sm border bg-surface p-3.5 transition-colors',
                   isAnonymous
-                    ? 'border-primary bg-primary-soft/60'
-                    : 'border-border-subtle bg-paper',
+                    ? 'border-primary ring-1 ring-primary shadow-soft'
+                    : 'border-border-subtle hover:border-border-strong',
                 ].join(' ')}
               >
                 <input
@@ -207,10 +207,10 @@ export function AskQuestionDialog({
 
               <label
                 className={[
-                  'flex min-h-[48px] cursor-pointer items-start gap-3 rounded-sm border p-3',
+                  'flex min-h-[48px] cursor-pointer items-start gap-3 rounded-sm border bg-surface p-3.5 transition-colors',
                   !isAnonymous
-                    ? 'border-primary bg-primary-soft/60'
-                    : 'border-border-subtle bg-paper',
+                    ? 'border-primary ring-1 ring-primary shadow-soft'
+                    : 'border-border-subtle hover:border-border-strong',
                 ].join(' ')}
               >
                 <input

@@ -112,7 +112,7 @@ export function Dialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-md border border-border-subtle bg-surface p-5 shadow-lifted sm:p-6"
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-md border border-border-subtle bg-surface p-5 shadow-lifted sm:p-7"
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <h2 id={titleId} className="font-serif text-xl font-semibold text-ink">

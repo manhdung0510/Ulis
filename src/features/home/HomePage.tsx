@@ -52,15 +52,15 @@ export default function HomePage() {
     <div className="space-y-8">
       {/* Navy Blue atmospheric hero banner */}
       <section className="bg-night-sea relative overflow-hidden rounded-md border border-border-strong/50 p-6 text-white shadow-lifted sm:p-8">
-        <div className="grid items-center gap-6 lg:grid-cols-[1.25fr_0.75fr]">
-          <div className="space-y-4">
+        <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_270px]">
+          <div className="min-w-0 space-y-4">
             <p className="inline-flex items-center rounded-full border border-[#4C7CDC]/70 bg-navy/70 px-3 py-1 text-xs font-medium tracking-wide text-white/95">
               {t('home.heroBadge')}
             </p>
-            <h1 className="font-serif text-3xl font-semibold leading-tight text-white sm:text-4xl">
+            <h1 className="font-serif text-2xl font-semibold leading-tight text-white sm:text-3xl lg:text-[31px] xl:text-[34px]">
               {t('home.title')}
             </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-white/90">
+            <p className="max-w-3xl text-base leading-relaxed text-white/90">
               {t('home.subtitle')}
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
