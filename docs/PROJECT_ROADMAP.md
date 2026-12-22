@@ -2,7 +2,7 @@
 
 Tài liệu này tổng hợp kế hoạch nâng cấp toàn diện **Web App Họa** từ bản MVP hiện tại (v1) lên **Hệ sinh thái Họa v2**, đồng bộ chặt chẽ giữa **Sổ tay vật lý Họa** — **Web App (`https://ulis-pi.vercel.app`)** — **Fanpage Họa** phục vụ **Vòng Tập huấn & Chung kết ULIS Hackathon 2026**.
 
-> **Trạng thái hiện tại:** Đã hoàn tất đọc và đối chiếu bộ tài liệu `docs/`, khóa đủ **5 quyết định kiến trúc (`1A–5A`)**, thiết lập bộ luật [AGENTS.md](../AGENTS.md) + [RULES.md](RULES.md) + [DECISIONS.md](DECISIONS.md), và giữ nền tảng v1 pass `17/17` unit test. **Sẵn sàng triển khai Milestone 1 (Phase 1–2).**
+> **Trạng thái hiện tại:** Đã hoàn thành toàn bộ **4 Milestones (v2)** và hoàn thiện đồng bộ giao diện (Splash Intro, Navy Blue Palette, Plutchik 8×3 & 8 Dyads, 4 bài tập CBT + 12 bẫy 4 tab, Tab Trải nghiệm 5 mẫu tô màu + Mầm cây + Xé nháp, Nhật ký thống kê + PDF, bộ dữ liệu demo 7 ngày). Bộ kiểm tra chất lượng hiện đạt **`9/9` tệp test (`40/40` tests pass)**, `ESLint` 0 lỗi/cảnh báo, `tsc --noEmit` 0 lỗi và `vite build` sạch.
 
 ---
 
@@ -30,7 +30,7 @@ flowchart LR
   M3 --> M4["Milestone 4 (Chốt thi)<br/>Dữ liệu Demo 7 ngày, Bảo mật & Từ cấm,<br/>QA Mobile/Desktop & Deploy Production"]
 ```
 
-### Milestone 1 — Nhận diện Thương hiệu, Trang chủ Hệ sinh thái & Thông tin thật (`Phase 1–2`)
+### Milestone 1 — Nhận diện Thương hiệu, Trang chủ Hệ sinh thái & Thông tin thật (`Phase 1–2`) — *Đã hoàn thành*
 - **Mục tiêu**: Lột xác diện mạo web khớp 100% với cuốn sổ tay vật lý, kết nối đủ 3 trụ cột hệ sinh thái và cập nhật thông tin ULIS thật.
 - **Đầu việc chi tiết**:
   1. Tối ưu tài nguyên ảnh từ `docs/` sang định dạng `.webp` gọn nhẹ (`<= 250 KB/ảnh`) đặt trong `src/assets/brand/` (cấm nhúng file gốc 15–19 MB): `background.png` → `night-sea-bg.webp`, `[notebook cover] heart.png` → `heart-glow.webp`, `[Họa] ava.png` → `hoa-avatar.webp`, `[Họa] Cover.png` → `hoa-cover.webp`, và ảnh bìa sổ tay cho `Illustration.tsx`.
@@ -41,7 +41,7 @@ flowchart LR
   6. Cập nhật trang Hỗ trợ (`/ho-tro`) bằng thông tin thật của **Trung tâm tư vấn và phát triển cá nhân UPC — Phòng 400, Giảng đường B2, Trường ĐH Ngoại ngữ - ĐHQGHN (`Upc.tlgd.ulis@gmail.com`)** (`status: 'final'`) và cập nhật trang Hướng dẫn (`/huong-dan`) theo đúng 4 phần sổ tay + cơ sở khoa học CBT (*Trang hướng dẫn.pdf*, đã biên tập sạch từ cấm).
 - **Tiêu chí nghiệm thu (DoD)**: Giao diện khớp bộ nhận diện sổ tay trên Desktop (`1280px`) & Mobile (`375px`, thanh đáy 6 tab đủ vùng chạm `>= 44px`), `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build` pass 100%, 0 lỗi console/tương phản; giữ thay đổi cục bộ chờ người dùng kiểm tra trước khi commit/deploy.
 
-### Milestone 2 — Schema v2, Check-in Plutchik 8×3 & Nâng cấp 4 Bài tập CBT (`Phase 3–4`)
+### Milestone 2 — Schema v2, Check-in Plutchik 8×3 & Nâng cấp 4 Bài tập CBT (`Phase 3–4`) — *Đã hoàn thành*
 - **Mục tiêu**: Nâng cấp lõi chuyên môn CBT theo đúng đặc tả 8 nhánh Plutchik × 3 cường độ, 12 sai lệch nhận thức 4 nhóm và giảm áp lực khi viết.
 - **Đầu việc chi tiết**:
   1. Thiết kế `HoaStorageState` `version: 2` (`src/types/domain.ts`) kèm hàm `migrateStorageState()` trong `src/services/storage.ts`: đọc an toàn dữ liệu cũ từ `hoa-demo:v1` (kể cả `MoodCheckin` v1 với 8 cảm xúc cũ `peaceful..confused` & cường độ `1..5`, cùng 10 `distortionIds` cũ như `jumping-to-conclusions`, `magnification-catastrophizing`) chuyển đổi không mất dữ liệu sang cấu trúc v2 (giữ bảo toàn nhật ký và các ô mosaic đã góp ở M1).
@@ -52,7 +52,7 @@ flowchart LR
   6. Bổ sung **Gợi ý theo cụm từ cục bộ (`src/utils/keywordMatcher.ts`, không dùng AI/từ "Smart")** ở Bước 3, **3 Khung gợi ý phản biện** ở Bước 4, và **Visual Tone Shift** sang tông xanh xô thơm dịu mát (`#8A9A86`, tôn trọng `prefers-reduced-motion`, giữ tương phản chữ `>= 4.5:1`) + **15 sắc thái cảm xúc mới** (4 nhóm, chọn tối đa 2 + ô tự do) ở Bước 5.
 - **Tiêu chí nghiệm thu (DoD)**: Unit test chứng minh `migrateStorageState` (`v1 -> v2` bảo toàn check-in & bài tập cũ), logic 8×3 Plutchik & 8 cặp Dyads, `keywordMatcher`, Wizard 2 nấc và đủ flow 4 bài tập pass 100%; `lint`, `tsc --noEmit`, `build` sạch 0 warning.
 
-### Milestone 3 — Tab mới "Trải nghiệm" & Nhật ký Thống kê / Xuất PDF (`Phase 5–6`)
+### Milestone 3 — Tab mới "Trải nghiệm" & Nhật ký Thống kê / Xuất PDF (`Phase 5–6`) — *Đã hoàn thành*
 - **Mục tiêu**: Hoàn thiện vòng lặp tạo động lực hằng ngày (Art Therapy + Mood Garden) và cung cấp số liệu định lượng giảm căng thẳng trong Nhật ký.
 - **Đầu việc chi tiết**:
   1. Kích hoạt đầy đủ trang **`/trai-nghiem`** gồm 3 không gian (kết hợp `WEB HỌA.docx` và 3 ảnh `Trang trải nghiệm`):
@@ -66,7 +66,7 @@ flowchart LR
      - **Bảng 31 ngày tô màu cảm xúc trong tháng** (đồng bộ `tr.62–67` sổ tay giấy) + bộ sưu tập tranh đã tô + nút **Đóng gói nhật ký tháng thành PDF** (`window.print()` + CSS `@media print` sổ in sạch sẽ, ẩn nav/banner/nút thao tác).
 - **Tiêu chí nghiệm thu (DoD)**: Test kiểm chứng tính toán Delta %, xếp hạng Top 3 bẫy, logic giọt nước/nở hoa/xé nháp không lưu nội dung tiêu cực, lưu & tải PNG 9:16, và kiểm thử Print-to-PDF không vỡ khung; `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build` pass 100%.
 
-### Milestone 4 — Dữ liệu Demo Sân khấu, Soát An toàn & Chốt đi thi
+### Milestone 4 — Dữ liệu Demo Sân khấu, Soát An toàn & Chốt đi thi — *Đã hoàn thành*
 - **Mục tiêu**: Đảm bảo trình diễn Chung kết ULIS Hackathon 2026 mượt mà trong 3 phút, 0 lỗi vặt trên máy chiếu và điện thoại ban giám khảo.
 - **Đầu việc chi tiết**:
   1. Bổ sung công cụ **Nạp dữ liệu demo 7 ngày mẫu** (`Đã chốt 4A`) đặt gọn ở phần quản lý dữ liệu cuối trang `/nhat-ky` để trình diễn ngay biểu đồ giảm căng thẳng, lịch 31 ngày, Top 3 bẫy, tranh tô màu và Mầm cây nở hoa ngày 7 mà không cần gõ tay trên sân khấu.

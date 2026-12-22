@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import App from '@/app/App';
 import { cbtChipsEn } from '@/content/en/cbtChips';
 import { cbtChipsVi } from '@/content/vi/cbtChips';
@@ -173,6 +173,9 @@ describe('Milestone 2 — Plutchik 8x3, 8 Dyads, 12 Distortions, KeywordMatcher,
     render(<App />);
 
     expect(await screen.findByText('Khu vực 1: Thực hành nhanh (~30s – 1 phút)')).toBeInTheDocument();
+    await act(async () => {
+      await Promise.resolve();
+    });
     expect(screen.getByText('Khu vực 2: Thực hành sâu (~4 – 8 phút)')).toBeInTheDocument();
 
     expect(screen.getByText('12 Kiểu sai lệch nhận thức (Cognitive Distortions)')).toBeInTheDocument();
