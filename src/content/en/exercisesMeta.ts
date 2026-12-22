@@ -7,7 +7,7 @@ export const exercisesMetaEn: ExercisesMetaContent = {
       id: 'emotion-awareness',
       area: 'quick',
       title: 'Emotion Awareness',
-      shortDescription: 'Name emotions across 8 Plutchik branches × 3 levels or sketch freely.',
+      shortDescription: 'Find exact words for what you are feeling and listen to your body signals right now.',
       estimatedMinutes: 1,
       notebookReference: 'Matches the Emotion Naming section in Họa',
     },

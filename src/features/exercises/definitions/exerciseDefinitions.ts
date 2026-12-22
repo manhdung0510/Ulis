@@ -55,6 +55,7 @@ export interface ExerciseStepDefinition {
   showContextChips?: boolean;
   showThoughtStarters?: boolean;
   showReframingFrames?: boolean;
+  showTailoredDistortionQuestions?: boolean;
 }
 
 export interface ExerciseDefinition {
@@ -85,7 +86,7 @@ export function getExerciseDefinition(
             placeholder: tr.situation.placeholder,
             example: tr.situation.example,
             minLength: 10,
-            maxLength: 500,
+            maxLength: 280,
             showContextChips: true,
           },
           {
@@ -120,35 +121,28 @@ export function getExerciseDefinition(
             })),
           },
           {
-            id: 'evidence',
-            type: 'text',
-            answerKey: 'evidenceAgainst',
-            secondaryTextKey: 'evidenceFor',
-            secondaryLabel: tr.evidence.forLabel,
-            secondaryPlaceholder: tr.evidence.forPlaceholder,
-            title: tr.evidence.title,
-            instruction: tr.evidence.instruction,
-            label: tr.evidence.againstLabel,
-            placeholder: tr.evidence.againstPlaceholder,
-            example: tr.evidence.example,
-            minLength: 10,
-            maxLength: 500,
-          },
-          {
             id: 'reframe',
-            type: 'post-reframe',
+            type: 'text',
             answerKey: 'balancedThought',
-            scaleKey: 'emotionAfter',
             title: tr.reframe.title,
             instruction: tr.reframe.instruction,
-            thoughtKey: 'balancedThought',
-            thoughtLabel: tr.reframe.balancedLabel,
-            thoughtPlaceholder: tr.reframe.balancedPlaceholder,
-            scaleLabel: tr.reframe.afterIntensityLabel,
+            label: tr.reframe.balancedLabel,
+            placeholder: tr.reframe.balancedPlaceholder,
             example: tr.reframe.example,
             minLength: 10,
             maxLength: 500,
+            showTailoredDistortionQuestions: true,
             showReframingFrames: true,
+          },
+          {
+            id: 'afterIntensity',
+            type: 'post-reframe',
+            answerKey: 'emotionAfter',
+            scaleKey: 'emotionAfter',
+            title: tr.afterIntensity.title,
+            instruction: tr.afterIntensity.instruction,
+            scaleLabel: tr.afterIntensity.afterIntensityLabel,
+            example: tr.afterIntensity.example,
           },
         ],
       };

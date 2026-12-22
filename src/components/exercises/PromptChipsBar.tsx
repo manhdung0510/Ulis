@@ -68,7 +68,7 @@ export function PromptChipsBar({
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
           aria-expanded={expanded}
-          className="inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-sm px-2 text-xs font-medium text-primary hover:bg-sand"
+          className="inline-flex min-h-[44px] cursor-pointer items-center gap-1 rounded-sm px-2.5 text-xs font-medium text-primary hover:bg-sand"
         >
           <span>{expanded ? t('common.hideChips') : t('common.showChips')}</span>
           <ChevronDown
@@ -89,7 +89,7 @@ export function PromptChipsBar({
                   type="button"
                   onClick={() => setActiveGroupId(group.id)}
                   className={[
-                    'inline-flex min-h-[36px] cursor-pointer items-center rounded-sm border px-2.5 py-1 text-[11px] font-semibold transition-colors',
+                    'inline-flex min-h-[44px] cursor-pointer items-center rounded-sm border px-3 py-1.5 text-[11px] font-semibold transition-colors',
                     active
                       ? 'border-primary bg-primary text-white'
                       : 'border-border-subtle bg-surface text-muted hover:text-ink',
@@ -101,13 +101,13 @@ export function PromptChipsBar({
             })}
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-nowrap gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {currentGroup.chips.map((chip) => (
               <button
                 key={chip}
                 type="button"
                 onClick={() => handlePickChip(chip)}
-                className="inline-flex min-h-[44px] cursor-pointer items-center rounded-sm border border-border-subtle bg-surface px-3 py-1.5 text-left text-xs font-medium text-ink transition-colors hover:border-primary hover:bg-primary-soft"
+                className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center rounded-full border border-border-subtle bg-surface px-3.5 py-1.5 text-left text-xs font-medium text-ink transition-colors hover:border-primary hover:bg-primary-soft sm:shrink"
               >
                 {chip}
               </button>

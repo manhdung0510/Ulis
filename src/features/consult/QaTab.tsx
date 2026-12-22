@@ -60,34 +60,36 @@ export function QaTab({ posts, nowMs, onOpenAsk, onDeletePost }: QaTabProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
-          className="flex flex-wrap gap-1.5"
+          className="flex flex-wrap gap-2"
           role="group"
           aria-label={t('consult.questionTopicLabel')}
         >
-          <Button
-            variant={filter === 'all' ? 'primary' : 'quiet'}
-            aria-pressed={filter === 'all'}
-            onClick={() => setFilter('all')}
-          >
-            {t('consult.filterAllTopics')}
-          </Button>
-          <Button
-            variant={filter === 'mine' ? 'primary' : 'quiet'}
-            aria-pressed={filter === 'mine'}
-            onClick={() => setFilter('mine')}
-          >
-            {t('consult.filterMine')}
-          </Button>
-          {TOPIC_FILTERS.map((topic) => (
-            <Button
-              key={topic}
-              variant={filter === topic ? 'primary' : 'quiet'}
-              aria-pressed={filter === topic}
-              onClick={() => setFilter(topic)}
-            >
-              {t(`consult.topics.${topic}`)}
-            </Button>
-          ))}
+          {[
+            { id: 'all' as const, label: t('consult.filterAllTopics') },
+            { id: 'mine' as const, label: t('consult.filterMine') },
+            ...TOPIC_FILTERS.map((topic) => ({
+              id: topic,
+              label: t(`consult.topics.${topic}`),
+            })),
+          ].map((item) => {
+            const active = filter === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setFilter(item.id)}
+                className={[
+                  'inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-sm border px-3.5 py-2 text-xs font-semibold transition-colors',
+                  active
+                    ? 'border-primary bg-primary-soft text-ink shadow-soft'
+                    : 'border-border-subtle bg-surface text-ink hover:border-border-strong hover:bg-sand/50',
+                ].join(' ')}
+              >
+                {item.label}
+              </button>
+            );
+          })}
         </div>
 
         <Button variant="primary" onClick={onOpenAsk}>
@@ -172,7 +174,7 @@ export function QaTab({ posts, nowMs, onOpenAsk, onDeletePost }: QaTabProps) {
                       <Button
                         variant="quiet"
                         onClick={() => setDeleteId(post.id)}
-                        className="text-xs text-primary"
+                        className="text-xs"
                       >
                         <TrashIcon size={15} />
                         <span>{t('common.delete')}</span>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -60,7 +60,7 @@ export function BookingDialog({
   const { t, i18n } = useTranslation();
   const lang: AppLanguage = i18n.language === 'en' ? 'en' : 'vi';
 
-  const availableDates = appointmentService.getAvailableDates();
+  const availableDates = useMemo(() => appointmentService.getAvailableDates(), []);
 
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [counselorId, setCounselorId] = useState<string>('');
@@ -101,7 +101,7 @@ export function BookingDialog({
     setErrorMsg('');
     setConfirmed(null);
     setStep(initialCounselorId ? 2 : 1);
-  }, [open, initialCounselorId, initialFormat, initialTopic, counselors]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, initialCounselorId, initialFormat, initialTopic, counselors, availableDates]);
 
   const selectedCounselor =
     counselors.find((c) => c.id === counselorId) ?? counselors[0];

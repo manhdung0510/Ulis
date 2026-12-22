@@ -5,22 +5,22 @@ export const distortionsEn: DistortionsContent = {
   categories: [
     {
       id: 'self-criticism',
-      label: 'Self-Criticism & Blame',
+      label: 'Self-Criticism & Self-Blame',
       subtitle: 'When you tend to judge yourself harshly, attach labels, or shoulder all blame.',
     },
     {
       id: 'gloomy-catastrophic',
-      label: 'Gloomy Filter & Catastrophe',
+      label: 'Gloomy Filter & Catastrophizing',
       subtitle: 'When you zoom in on negatives or expect the worst-case scenario immediately.',
     },
     {
       id: 'jumping-tunnel',
-      label: 'Jumping & Tunnel Lens',
+      label: 'Jumping to Conclusions & Tunnel Vision',
       subtitle: 'When you guess what others think or view one flaw as the whole story.',
     },
     {
       id: 'absolute-emotional',
-      label: 'Extremes & Feeling Traps',
+      label: 'All-or-Nothing & Emotional Traps',
       subtitle: 'When things look black-and-white or temporary feelings feel like fixed facts.',
     },
   ],

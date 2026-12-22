@@ -1,1 +1,0 @@
-import{U as o,V as e}from"./index-CXAuY5WB.js";let a={min:o,max:e};function s(){const t=Math.max(0,a.max-a.min),m=a.min+Math.floor(Math.random()*(t+1));return new Promise(n=>{window.setTimeout(n,m)})}export{s as w};

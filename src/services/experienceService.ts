@@ -1,7 +1,10 @@
+import { coloringTemplatesEn } from '@/content/en/coloringTemplates';
 import { coloringTemplatesVi } from '@/content/vi/coloringTemplates';
 import type {
+  AppLanguage,
   ColoringArtworkEntry,
   ColoringTemplateId,
+  FaceBrushStroke,
   MonthlyColorLog,
   MoodCheckin,
   PlutchikBranchId,
@@ -13,17 +16,32 @@ import { readStorageState, updateStorageState } from './storage';
 
 export type GardenStage = 'sprout' | 'leafy' | 'bloom';
 
+export interface WeeklyPaletteSwatch {
+  branch: PlutchikBranchId;
+  label: string;
+  colorName: string;
+  colorHex: string;
+  count: number;
+  percent: number;
+}
+
 export interface GardenState {
   waterDrops: number;
   stage: GardenStage;
   petalColors: string[];
   recentEmotionLabels: string[];
+  dominantColorHex: string;
+  dominantColorName: string;
+  dominantEmotionLabel: string;
+  weeklyPalette: WeeklyPaletteSwatch[];
+  hasPaletteData: boolean;
 }
 
 export interface SaveArtworkInput {
   templateId: ColoringTemplateId;
   title: string;
   regionColors: Record<string, string>;
+  brushStrokes?: FaceBrushStroke[];
   customLabels?: Record<string, string>;
 }
 
@@ -44,6 +62,27 @@ export function resolveColorHexForBranch(branch: PlutchikBranchId): string {
   );
 }
 
+export function resolvePaletteMetaForBranch(
+  branch: PlutchikBranchId,
+  lang: AppLanguage = 'vi'
+): { colorHex: string; colorName: string; label: string } {
+  const palette = (lang === 'en' ? coloringTemplatesEn : coloringTemplatesVi).palette;
+  const found = palette.find((p) => p.id === branch) ?? palette[0]!;
+  return {
+    colorHex: found.colorHex,
+    colorName: found.colorName,
+    label: found.label,
+  };
+}
+
+function resolveBranchByHex(hex: string): PlutchikBranchId | null {
+  const normalized = hex.trim().toUpperCase();
+  const found = coloringTemplatesVi.palette.find(
+    (p) => p.colorHex.toUpperCase() === normalized
+  );
+  return found?.id ?? null;
+}
+
 export function computeGardenStage(waterDrops: number): GardenStage {
   if (waterDrops >= 7) return 'bloom';
   if (waterDrops >= 3) return 'leafy';
@@ -52,33 +91,94 @@ export function computeGardenStage(waterDrops: number): GardenStage {
 
 export function buildGardenState(
   waterDrops: number,
-  checkins: MoodCheckin[]
+  checkins: MoodCheckin[],
+  artworks: ColoringArtworkEntry[] = [],
+  lang: AppLanguage = 'vi'
 ): GardenState {
-  const recent = [...checkins]
+  const recentCheckins = [...checkins]
     .sort((a, b) => b.dateKey.localeCompare(a.dateKey))
     .slice(0, 8);
 
-  const petalColors = Array.from({ length: 8 }, (_, idx) => {
-    const rec = recent[idx];
-    if (!rec) return DEFAULT_BLOOM_COLORS[idx]!;
+  const recentArtworks = [...artworks]
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, 8);
+
+  const branchCounts = new Map<PlutchikBranchId, number>();
+  const artworkBranches: PlutchikBranchId[] = [];
+
+  for (const rec of recentCheckins) {
     const branch =
       rec.plutchik?.primaryBranch ??
       mapLegacyEmotionToPlutchik(rec.emotion, rec.intensity).primaryBranch;
-    return resolveColorHexForBranch(branch);
+    branchCounts.set(branch, (branchCounts.get(branch) ?? 0) + 1);
+  }
+
+  for (const art of recentArtworks) {
+    const distinctInArt = new Set<PlutchikBranchId>();
+    for (const hex of Object.values(art.regionColors)) {
+      const b = resolveBranchByHex(hex);
+      if (b) distinctInArt.add(b);
+    }
+    for (const stroke of art.brushStrokes ?? []) {
+      const b = resolveBranchByHex(stroke.color);
+      if (b) distinctInArt.add(b);
+    }
+    for (const b of distinctInArt) {
+      branchCounts.set(b, (branchCounts.get(b) ?? 0) + 1);
+      artworkBranches.push(b);
+    }
+  }
+
+  const totalSamples = Array.from(branchCounts.values()).reduce((sum, n) => sum + n, 0);
+  const weeklyPalette: WeeklyPaletteSwatch[] = Array.from(branchCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .map(([branch, count]) => {
+      const meta = resolvePaletteMetaForBranch(branch, lang);
+      return {
+        branch,
+        label: meta.label,
+        colorName: meta.colorName,
+        colorHex: meta.colorHex,
+        count,
+        percent: totalSamples > 0 ? Math.round((count / totalSamples) * 100) : 0,
+      };
+    });
+
+  const combinedColorPool: string[] = [
+    ...recentCheckins.map((rec) => {
+      const branch =
+        rec.plutchik?.primaryBranch ??
+        mapLegacyEmotionToPlutchik(rec.emotion, rec.intensity).primaryBranch;
+      return resolveColorHexForBranch(branch);
+    }),
+    ...artworkBranches.map((branch) => resolveColorHexForBranch(branch)),
+  ];
+
+  const petalColors = Array.from({ length: 8 }, (_, idx) => {
+    return combinedColorPool[idx] ?? DEFAULT_BLOOM_COLORS[idx]!;
   });
 
-  const recentEmotionLabels = recent.map((rec) => {
+  const recentEmotionLabels = recentCheckins.map((rec) => {
     const branch =
       rec.plutchik?.primaryBranch ??
       mapLegacyEmotionToPlutchik(rec.emotion, rec.intensity).primaryBranch;
-    return coloringTemplatesVi.palette.find((p) => p.id === branch)?.label ?? branch;
+    return resolvePaletteMetaForBranch(branch, lang).label;
   });
+
+  const dominant = weeklyPalette[0];
 
   return {
     waterDrops,
     stage: computeGardenStage(waterDrops),
     petalColors,
     recentEmotionLabels,
+    dominantColorHex: dominant?.colorHex ?? '#84A98C',
+    dominantColorName:
+      dominant?.colorName ?? (lang === 'en' ? 'Calm Sage' : 'Xanh xô thơm'),
+    dominantEmotionLabel:
+      dominant?.label ?? (lang === 'en' ? 'Trust' : 'Tin tưởng'),
+    weeklyPalette,
+    hasPaletteData: weeklyPalette.length > 0,
   };
 }
 
@@ -89,19 +189,29 @@ function notifyGardenUpdated(): void {
 }
 
 export const experienceService = {
-  getGardenState(): GardenState {
+  getGardenState(lang: AppLanguage = 'vi'): GardenState {
     const state = readStorageState();
-    return buildGardenState(state.waterDrops ?? 0, state.moodCheckins);
+    return buildGardenState(
+      state.waterDrops ?? 0,
+      state.moodCheckins,
+      state.coloringArtworks ?? [],
+      lang
+    );
   },
 
-  addWaterDrops(amount = 1): GardenState {
+  addWaterDrops(amount = 1, lang: AppLanguage = 'vi'): GardenState {
     const safeAmount = Math.max(0, Math.floor(amount));
     const next = updateStorageState((prev) => ({
       ...prev,
       waterDrops: (prev.waterDrops ?? 0) + safeAmount,
     }));
     notifyGardenUpdated();
-    return buildGardenState(next.waterDrops ?? 0, next.moodCheckins);
+    return buildGardenState(
+      next.waterDrops ?? 0,
+      next.moodCheckins,
+      next.coloringArtworks ?? [],
+      lang
+    );
   },
 
   /**
@@ -131,6 +241,9 @@ export const experienceService = {
       templateId: input.templateId,
       title: input.title,
       regionColors: { ...input.regionColors },
+      ...(input.brushStrokes && input.brushStrokes.length > 0
+        ? { brushStrokes: input.brushStrokes }
+        : {}),
       ...(input.customLabels ? { customLabels: { ...input.customLabels } } : {}),
       createdAt: nowIso,
       updatedAt: nowIso,
@@ -145,7 +258,11 @@ export const experienceService = {
 
     return {
       artwork,
-      garden: buildGardenState(nextState.waterDrops ?? 0, nextState.moodCheckins),
+      garden: buildGardenState(
+        nextState.waterDrops ?? 0,
+        nextState.moodCheckins,
+        nextState.coloringArtworks ?? []
+      ),
     };
   },
 

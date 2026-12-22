@@ -2,13 +2,17 @@ import { distortionsEn } from '@/content/en/distortions';
 import { distortionsVi } from '@/content/vi/distortions';
 import { plutchikContentEn } from '@/content/en/plutchik';
 import { plutchikContentVi } from '@/content/vi/plutchik';
-import { resolveColorHexForBranch } from '@/services/experienceService';
+import {
+  resolveColorHexForBranch,
+  resolvePaletteMetaForBranch,
+} from '@/services/experienceService';
 import type {
   AppLanguage,
   ExerciseEntry,
   MoodCheckin,
   PlutchikBranchId,
 } from '@/types/domain';
+import { addDaysDateKey } from '@/utils/date';
 import { mapLegacyEmotionToPlutchik } from '@/utils/plutchik';
 
 export interface StressPairPoint {
@@ -46,7 +50,9 @@ export interface WeeklyInsightLetter {
   exerciseCount: number;
   checkinCount: number;
   waterDrops: number;
+  dateRangeLabel: string;
   dominantBranchLabel: string;
+  dominantColorName: string;
   dominantColorHex: string;
   favoriteBalancedThought: string | null;
 }
@@ -189,12 +195,25 @@ export function buildWeeklyInsightLetter(
     entries.find((e) => e.summary.balancedThought)?.summary.balancedThought ??
     null;
 
+  const baseDate = new Date(nowMs);
+  const startKey = addDaysDateKey(baseDate, -6);
+  const endKey = addDaysDateKey(baseDate, 0);
+  const fmtShort = (key: string) => `${key.slice(8, 10)}/${key.slice(5, 7)}`;
+  const dateRangeLabel = `${fmtShort(startKey)} – ${fmtShort(endKey)}`;
+
+  const dominantMeta = topEmotion
+    ? resolvePaletteMetaForBranch(topEmotion.branch, lang)
+    : null;
+
   return {
     exerciseCount: recentEntries.length,
     checkinCount: recentCheckins.length,
     waterDrops,
+    dateRangeLabel,
     dominantBranchLabel:
-      topEmotion?.label ?? (lang === 'en' ? 'Warm Gold' : 'Vàng ấm dịu nhẹ'),
+      topEmotion?.label ?? (lang === 'en' ? 'Joy' : 'Vui vẻ'),
+    dominantColorName:
+      dominantMeta?.colorName ?? (lang === 'en' ? 'Warm Gold' : 'Vàng ấm'),
     dominantColorHex: topEmotion?.colorHex ?? '#F4D35E',
     favoriteBalancedThought: latestBalanced,
   };

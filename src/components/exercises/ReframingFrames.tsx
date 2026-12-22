@@ -10,6 +10,12 @@ export interface ReframingFramesProps {
   lang: AppLanguage;
 }
 
+const FRAME_DOT_COLORS: Record<'sage' | 'cobalt' | 'amber', string> = {
+  sage: '#2F855A',
+  cobalt: '#2344DC',
+  amber: '#D97706',
+};
+
 export function ReframingFrames({ currentText, onInsertStarter, lang }: ReframingFramesProps) {
   const { t } = useTranslation();
   const frames = (lang === 'en' ? cbtChipsEn : cbtChipsVi).reframingFrames;
@@ -27,20 +33,28 @@ export function ReframingFrames({ currentText, onInsertStarter, lang }: Reframin
   };
 
   return (
-    <div className="space-y-2 rounded-sm border border-border-subtle bg-paper p-3.5">
+    <div className="space-y-2.5 rounded-sm border border-border-subtle bg-paper p-3.5">
       <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
         <Lightbulb className="h-4 w-4 text-primary" aria-hidden="true" />
         <span>{t('exercises.reframingFramesTitle')}</span>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="grid gap-2 sm:grid-cols-3">
         {frames.map((frame) => (
           <button
             key={frame.id}
             type="button"
             onClick={() => handleClickFrame(frame.starter)}
-            className="inline-flex min-h-[44px] cursor-pointer items-center rounded-sm border border-border-strong bg-surface px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:border-primary hover:bg-primary-soft"
+            className="flex min-h-[44px] cursor-pointer flex-col items-start justify-center gap-1 rounded-sm border border-border-strong bg-surface px-3 py-2.5 text-left transition-colors hover:border-primary hover:bg-primary-soft"
           >
-            {frame.label}
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
+              <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" className="shrink-0">
+                <circle cx="5" cy="5" r="4.5" fill={FRAME_DOT_COLORS[frame.tone]} />
+              </svg>
+              <span>{frame.label}</span>
+            </span>
+            <span className="text-[11px] leading-snug text-muted">
+              &ldquo;{frame.starter.trim()}...&rdquo;
+            </span>
           </button>
         ))}
       </div>

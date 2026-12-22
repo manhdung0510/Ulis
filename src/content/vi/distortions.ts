@@ -34,7 +34,7 @@ export const distortionsVi: DistortionsContent = {
   categories: [
     {
       id: 'self-criticism',
-      label: 'Tự khắt khe & Tự trách',
+      label: 'Tự khắt khe & Tự trách bản thân',
       subtitle: 'Dành cho lúc bạn hay tự chê bai, dán nhãn tiêu cực hoặc tự nhận hết lỗi về mình.',
     },
     {
@@ -44,12 +44,12 @@ export const distortionsVi: DistortionsContent = {
     },
     {
       id: 'jumping-tunnel',
-      label: 'Suy diễn & Ống kính hẹp',
+      label: 'Suy diễn vội vàng & Ống kính hẹp',
       subtitle: 'Dành cho lúc tự đoán suy nghĩ người khác hoặc vội kết luận cho tương lai.',
     },
     {
       id: 'absolute-emotional',
-      label: 'Tuyệt đối & Bẫy cảm xúc',
+      label: 'Tuyệt đối hóa & Bẫy cảm xúc',
       subtitle: 'Dành cho lúc mọi thứ bị chia rạch ròi trắng–đen hoặc bị cảm xúc tạm thời chi phối.',
     },
   ],
@@ -59,24 +59,24 @@ export const distortionsVi: DistortionsContent = {
       categoryId: 'self-criticism',
       name: 'Gán nhãn',
       description:
-        'Dán một chiếc mác tiêu cực cố định lên bản thân hoặc người khác chỉ vì một hành động hay khoảnh khắc chưa trọn vẹn.',
+        'Dán mác tiêu cực cố định lên bản thân hoặc người khác chỉ vì một hành động hay sự cố chưa trọn vẹn.',
       example:
         'Quên mang tài liệu thảo luận nhóm → Tự dán nhãn mình là "đứa cẩu thả, vô dụng".',
       promptQuestion:
-        'Bạn đang mô tả một hành động cụ thể vừa xảy ra, hay đang gắn nhãn cho cả con người mình?',
+        'Bạn đang mô tả một hành động vừa xảy ra, hay đang tự dán mác cho cả con người mình?',
       tip: '"Nói vấp 1 câu" là hành động vừa xảy ra, còn "mình vô dụng" chỉ là chiếc mác tâm trí tự dán lên.',
       pageRef: 'Sổ tay tr.9, tr.18',
     },
     {
       id: 'personalization',
       categoryId: 'self-criticism',
-      name: 'Quy về bản thân (Cá nhân hóa)',
+      name: 'Quy về bản thân / Cá nhân hóa',
       description:
-        'Tự nhận toàn bộ lỗi lầm và trách nhiệm về mình đối với những việc vượt ngoài tầm kiểm soát.',
+        'Tự nhận toàn bộ lỗi lầm và trách nhiệm về mình đối với những sự việc vượt ngoài tầm kiểm soát.',
       example:
-        'Thấy không khí buổi họp nhóm trầm lắng → Nghĩ ngay: "Chắc tại mình nói câu lúc nãy nên mọi người im."',
+        'Thấy không khí buổi họp nhóm trầm lắng → Nghĩ ngay: "Chắc tại mình nói câu lúc nãy nên mọi người mới im".',
       promptQuestion:
-        'Ngoài bản thân bạn ra, còn những yếu tố khách quan hay lý do nào khác góp phần vào tình huống này?',
+        'Trách nhiệm thực sự thuộc về những yếu tố nào khác ngoài một mình bạn?',
       pageRef: 'Sổ tay tr.10, tr.18',
     },
     {
@@ -84,23 +84,23 @@ export const distortionsVi: DistortionsContent = {
       categoryId: 'self-criticism',
       name: 'Tư duy "Phải" & "Nên"',
       description:
-        'Đặt ra những quy tắc cứng nhắc bằng chữ "phải", "lẽ ra" cho bản thân hoặc người khác, tạo cảm giác tội lỗi hay bực bội.',
+        'Vô thức đặt ra quy tắc cứng nhắc về việc mình hoặc người khác phải làm, tự tạo cảm giác tội lỗi hay bực bội.',
       example:
-        'Đã là sinh viên năm hai rồi thì phải tự tin thuyết trình trước lớp, không được phép run.',
+        'Đã là sinh viên năm hai rồi thì phải tự tin thuyết trình trước lớp, không được run.',
       promptQuestion:
-        'Quy tắc này có đang quá khắt khe? Nếu đổi "mình phải..." thành "mình mong muốn...", áp lực có dịu bớt không?',
+        'Quy tắc này có thực sự linh hoạt và dịu dàng với bản thân bạn lúc này không?',
       pageRef: 'Sổ tay tr.10, tr.18',
     },
     {
       id: 'mental-filter',
       categoryId: 'gloomy-catastrophic',
-      name: 'Màng lọc tâm trí (Bỏ qua tích cực)',
+      name: 'Màng lọc tâm trí',
       description:
-        'Chỉ tập trung vào một chi tiết tiêu cực nhỏ và phóng lớn nó lên, bỏ qua toàn bộ phần tích cực xung quanh.',
+        'Chỉ tập trung vào một chi tiết tiêu cực nhỏ mà bỏ qua toàn bộ những phần tích cực xung quanh.',
       example:
-        'Cô giáo khen bài viết mạch lạc nhưng sửa 2 lỗi ngữ pháp → Cả tối chỉ day dứt "Mình làm tệ quá".',
+        'Cô giáo khen bài viết tốt nhưng góp ý 2 lỗi ngữ pháp → Cả tối day dứt "Mình làm việc rất tệ".',
       promptQuestion:
-        'Nếu thu nhỏ chi tiết chưa như ý lại một chút, bạn thấy còn những điểm sáng hay nỗ lực nào khác đang bị bỏ quên?',
+        'Có bức tranh toàn cảnh hay điểm tích cực nào khác mà bạn đang vô tình lỡ mất không?',
       pageRef: 'Sổ tay tr.9, tr.18',
     },
     {
@@ -108,23 +108,23 @@ export const distortionsVi: DistortionsContent = {
       categoryId: 'gloomy-catastrophic',
       name: 'Giảm nhẹ điều tích cực',
       description:
-        'Phủ nhận hoặc xem nhẹ lời khen hay thành quả của bản thân bằng cách cho rằng đó chỉ là ăn may hoặc xã giao.',
+        'Phủ nhận hoặc xem nhẹ thành quả của bản thân, cho rằng đó chỉ là "ăn may" hoặc "chuyện nhỏ".',
       example:
-        'Được khen slide thuyết trình đẹp → Đáp lại ngay: "Có gì đâu, do ăn may / khen xã giao thôi mà."',
+        'Được bạn cùng nhóm khen slide thuyết trình đẹp → Đáp lại: "Có gì đâu, làm đại / ăn may thôi mà".',
       promptQuestion:
-        'Nếu một người bạn thân ULIS đạt được kết quả này, bạn có xem nhẹ công sức của bạn ấy như vậy không?',
+        'Nếu công nhận nỗ lực của chính mình thì điều đó có nghĩa là gì?',
       pageRef: 'Sổ tay tr.9, tr.18',
     },
     {
       id: 'catastrophizing',
       categoryId: 'gloomy-catastrophic',
-      name: 'Thảm họa hóa (Đoán trước điều tệ hại)',
+      name: 'Thảm họa hóa',
       description:
-        'Luôn dự đoán kịch bản tồi tệ nhất sẽ xảy ra và thổi phồng mức độ nghiêm trọng khi chưa có bằng chứng rõ ràng.',
+        'Luôn dự đoán kịch bản tồi tệ nhất sẽ xảy ra, thổi phồng vấn đề mà không có bằng chứng rõ ràng.',
       example:
-        'Lỡ nộp trễ deadline 10 phút → Hoảng loạn nghĩ: "Chắc chắn mình bị trượt môn và hỏng tương lai."',
+        'Lỡ nộp trễ deadline bài tập 10 phút → Hoảng loạn nghĩ: "Chắc chắn mình bị trượt môn và hỏng tương lai".',
       promptQuestion:
-        'Kịch bản tồi tệ nhất có bao nhiêu phần trăm thực sự xảy ra, và một kịch bản thực tế vừa vặn hơn là gì?',
+        'Kịch bản thực tế và thực sự có khả năng xảy ra nhất là gì?',
       pageRef: 'Sổ tay tr.9, tr.18',
     },
     {
@@ -132,23 +132,23 @@ export const distortionsVi: DistortionsContent = {
       categoryId: 'jumping-tunnel',
       name: 'Đọc ý người khác',
       description:
-        'Tự cho rằng mình biết chắc người khác đang nghĩ xấu về mình mà không cần bằng chứng hay xác nhận.',
+        'Tự cho rằng mình biết người khác đang nghĩ xấu về mình mà không cần bằng chứng hay xác nhận.',
       example:
-        'Nhắn tin hỏi bài tập nhóm từ trưa chưa thấy bạn trả lời → Nghĩ ngay: "Chắc bạn ấy thấy mình phiền và ghét mình."',
+        'Nhắn tin hỏi bài tập nhóm từ trưa chưa thấy bạn trả lời → Tự nghĩ: "Chắc bạn ấy thấy mình phiền và ghét mình".',
       promptQuestion:
-        'Bạn có bằng chứng khách quan nào không, hay còn giải thích đời thường nào khác (bận học, chưa cầm máy)?',
+        'Có giải thích thực tế nào khác cho phản ứng của người đó (như họ đang bận thi/đi học) không?',
       pageRef: 'Sổ tay tr.9, tr.18',
     },
     {
       id: 'overgeneralization',
       categoryId: 'jumping-tunnel',
-      name: 'Quy chụp (Khái quát hóa quá mức)',
+      name: 'Quy chụp / Khái quát hóa quá mức',
       description:
-        'Rút ra kết luận u tối cho cả tương lai chỉ từ một sự việc đơn lẻ chưa như ý.',
+        'Rút ra kết luận tổng quát u tối cho cả tương lai chỉ từ một sự việc đơn lẻ không như ý.',
       example:
-        'Điểm kiểm tra giữa kỳ thấp hơn kỳ vọng → Kết luận: "Môn này chắc mình chẳng bao giờ học khá nổi."',
+        'Điểm kiểm tra giữa kỳ thấp hơn kỳ vọng → Kết luận: "Môn này chắc mình chẳng bao giờ học khá nổi".',
       promptQuestion:
-        'Một lần chưa trọn vẹn hôm nay có thực sự quyết định toàn bộ năng lực và tương lai của bạn sau này không?',
+        'Một lần chưa trọn vẹn có thực sự quyết định toàn bộ năng lực và tương lai của bạn?',
       pageRef: 'Sổ tay tr.10, tr.18',
     },
     {
@@ -156,11 +156,11 @@ export const distortionsVi: DistortionsContent = {
       categoryId: 'jumping-tunnel',
       name: 'Tầm nhìn đường hầm',
       description:
-        'Chỉ nhìn thấy một khía cạnh tiêu cực duy nhất của một người hoặc tình huống mà bỏ qua bức tranh toàn cảnh.',
+        'Chỉ nhìn thấy một khía cạnh tiêu cực duy nhất của một người/tình huống, bỏ qua toàn cảnh xung quanh.',
       example:
-        'Giảng viên góp ý 1 lỗi slide → Đánh giá ngay: "Thầy chẳng ghi nhận gì, chỉ toàn chỉ trích."',
+        'Giảng viên góp ý 1 lỗi slide → Đánh giá ngay: "Thầy chẳng ghi nhận gì, chỉ toàn chỉ trích".',
       promptQuestion:
-        'Nếu lùi lại một bước để nhìn bức tranh đa chiều hơn, có khía cạnh nào khác giúp bạn hiểu trọn vẹn hơn không?',
+        'Bạn có thể nhìn nhận tình huống này từ một góc nhìn rộng mở và đa chiều hơn không?',
       pageRef: 'Sổ tay tr.10, tr.18',
     },
     {
@@ -168,11 +168,11 @@ export const distortionsVi: DistortionsContent = {
       categoryId: 'absolute-emotional',
       name: 'Trắng đen rạch ròi',
       description:
-        'Đánh giá mọi việc theo hai cực tuyệt đối: hoàn hảo hoàn toàn hoặc thất bại toàn tập, bỏ qua vùng xám ở giữa.',
+        'Nhìn mọi chuyện theo hai cực tuyệt đối (hoàn hảo hoặc thất bại), không chấp nhận vùng xám ở giữa.',
       example:
-        'Nói vấp 2 câu khi thuyết trình tiếng Anh → Nghĩ: "Hỏng hết rồi, bài nói này thất bại hoàn toàn."',
+        'Nói vấp 2 câu khi thuyết trình tiếng Anh → Nghĩ: "Hỏng hết rồi, bài nói này thất bại hoàn toàn".',
       promptQuestion:
-        'Nằm giữa hai cực "Hoàn hảo" và "Thất bại", khoảng màu xám "Chấp nhận được / Đang nỗ lực" ở giữa là mức nào?',
+        'Giữa hai cực trắng và đen, khoảng màu xám chấp nhận được ở giữa là gì?',
       pageRef: 'Sổ tay tr.9, tr.18',
     },
     {
@@ -180,11 +180,11 @@ export const distortionsVi: DistortionsContent = {
       categoryId: 'absolute-emotional',
       name: 'Lý luận dựa trên cảm xúc',
       description:
-        'Tin rằng cảm xúc tiêu cực mình đang trải qua chính là sự thật khách quan phản ánh giá trị bản thân.',
+        'Tin rằng cảm xúc tiêu cực mình đang trải qua chính là sự thật khách quan về bản thân hoặc tình huống.',
       example:
-        'Hôm nay thấy lo âu và nặng nề → Kết luận ngay: "Mình thật sự là kẻ vô dụng."',
+        'Hôm nay cảm thấy lo âu và nặng nề → Kết luận ngay: "Mình thật sự là kẻ vô dụng".',
       promptQuestion:
-        'Cảm xúc lúc này là một tín hiệu tạm thời ghé qua, hay là bằng chứng thực tế khẳng định con người bạn?',
+        'Cảm xúc lúc này là một tín hiệu tạm thời hay là bằng chứng thực tế về con người bạn?',
       pageRef: 'Sổ tay tr.9, tr.18',
     },
     {
@@ -192,11 +192,11 @@ export const distortionsVi: DistortionsContent = {
       categoryId: 'absolute-emotional',
       name: 'Phóng đại và giảm nhẹ',
       description:
-        'Phóng đại sai sót nhỏ của mình nhưng lại thu nhỏ hoặc coi nhẹ thành công và điểm mạnh của bản thân.',
+        'Phóng đại lỗi lầm nhỏ của mình nhưng lại thu nhỏ/coi nhẹ thành công và điểm mạnh của bản thân.',
       example:
         'Vấp 1 từ tiếng Anh thì day dứt cả tuần, nhưng được 9 điểm bài thi lại bảo "Chẳng nói lên điều gì".',
       promptQuestion:
-        'Bạn có đang dùng chiếc kính phóng đại để soi lỗi sai, nhưng lại dùng kính thu nhỏ để nhìn thành quả của mình?',
+        'Bạn có đang dùng 2 thước đo khác nhau cho điểm mạnh và điểm yếu của mình?',
       pageRef: 'Sổ tay tr.9, tr.18',
     },
   ],

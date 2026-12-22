@@ -194,11 +194,21 @@ export type ColoringTemplateId =
   | 'six-slice-wheel'
   | 'emotion-face';
 
+export type FaceZoneId = 'head' | 'ear-left' | 'ear-right' | 'neck' | 'shoulders';
+
+export interface FaceBrushStroke {
+  color: string;
+  size: number;
+  zoneId?: FaceZoneId;
+  points: Array<[number, number, number]>;
+}
+
 export interface ColoringArtworkEntry {
   id: string;
   templateId: ColoringTemplateId;
   title: string;
   regionColors: Record<string, string>;
+  brushStrokes?: FaceBrushStroke[];
   customLabels?: Record<string, string>;
   createdAt: string;
   updatedAt: string;

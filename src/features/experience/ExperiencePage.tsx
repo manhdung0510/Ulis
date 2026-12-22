@@ -15,19 +15,22 @@ export default function ExperiencePage() {
   const lang: AppLanguage = i18n.language === 'en' ? 'en' : 'vi';
 
   const [activeTab, setActiveTab] = useState<ExperienceTab>('coloring');
-  const [garden, setGarden] = useState<GardenState>(() => experienceService.getGardenState());
+  const [garden, setGarden] = useState<GardenState>(() =>
+    experienceService.getGardenState(lang)
+  );
 
   useEffect(() => {
     const syncGarden = () => {
-      setGarden(experienceService.getGardenState());
+      setGarden(experienceService.getGardenState(lang));
     };
+    syncGarden();
     window.addEventListener('hoa:data-reset', syncGarden);
     window.addEventListener('hoa:garden-updated', syncGarden);
     return () => {
       window.removeEventListener('hoa:data-reset', syncGarden);
       window.removeEventListener('hoa:garden-updated', syncGarden);
     };
-  }, []);
+  }, [lang]);
 
   const tabs: TabItem<ExperienceTab>[] = [
     { id: 'coloring', label: t('experience.tabColoring') },
@@ -45,7 +48,7 @@ export default function ExperiencePage() {
           <p className="max-w-2xl text-base text-muted">{t('experience.pageIntro')}</p>
         </div>
 
-        <div className="inline-flex min-h-[44px] items-center gap-2 rounded-sm border border-border-subtle bg-sand px-3.5 py-2 text-xs font-semibold text-ink">
+        <div className="inline-flex min-h-[44px] items-center gap-2 rounded-sm border border-border-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink shadow-soft">
           <Droplets className="h-4 w-4 text-primary" aria-hidden="true" />
           <span>{t('experience.gardenDropsCount', { count: garden.waterDrops })}</span>
         </div>

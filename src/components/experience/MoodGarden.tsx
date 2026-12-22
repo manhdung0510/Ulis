@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Droplets, Sparkles, Sprout } from 'lucide-react';
+import { Droplets, Palette, Sparkles, Sprout } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Tag } from '@/components/ui/Tag';
 import type { GardenState } from '@/services/experienceService';
@@ -85,7 +85,7 @@ export function MoodGarden({ garden }: MoodGardenProps) {
           onClick={handleTapPot}
           aria-label={t('experience.gardenTapLabel')}
           className={[
-            'group flex min-h-[240px] w-full max-w-[280px] cursor-pointer items-center justify-center rounded-md border border-dashed border-border-strong/50 bg-paper p-4 transition-transform duration-300',
+            'group flex min-h-[240px] w-full max-w-[280px] cursor-pointer items-center justify-center rounded-md border border-dashed border-border-strong/50 bg-paper p-4 transition-transform duration-300 motion-reduce:transition-none',
             bouncing ? '-translate-y-2 scale-[1.03]' : 'hover:scale-[1.01]',
           ].join(' ')}
         >
@@ -94,10 +94,32 @@ export function MoodGarden({ garden }: MoodGardenProps) {
             className="h-52 w-52"
             aria-hidden="true"
           >
+            {/* Subtle emotional aura tinted by weekly dominant palette */}
+            <circle
+              cx="120"
+              cy="92"
+              r="62"
+              fill={garden.dominantColorHex}
+              fillOpacity={garden.hasPaletteData ? 0.16 : 0.08}
+            />
+
             {/* Pot */}
             <path d="M78 168 L162 168 L148 218 L92 218 Z" fill="#D58D6B" stroke="#111D67" strokeWidth="2.4" />
             <rect x="70" y="154" width="100" height="16" rx="5" fill="#E3A587" stroke="#111D67" strokeWidth="2.4" />
             <ellipse cx="120" cy="154" rx="40" ry="5" fill="#5D4C46" />
+
+            {/* Palette color pebbles on pot rim reflecting weekly spectrum */}
+            {garden.weeklyPalette.slice(0, 5).map((sw, idx) => (
+              <circle
+                key={sw.branch}
+                cx={92 + idx * 14}
+                cy={162}
+                r="4"
+                fill={sw.colorHex}
+                stroke="#111D67"
+                strokeWidth="1.2"
+              />
+            ))}
 
             {/* Stage 1+: Sprout stem & base 2 leaves */}
             <path
@@ -124,6 +146,18 @@ export function MoodGarden({ garden }: MoodGardenProps) {
               strokeWidth="2"
             />
 
+            {/* Stage 1 Dewdrop in dominant emotion color */}
+            {garden.stage === 'sprout' && (
+              <circle
+                cx="120"
+                cy="104"
+                r="6.5"
+                fill={garden.dominantColorHex}
+                stroke="#111D67"
+                strokeWidth="1.8"
+              />
+            )}
+
             {/* Stage 2+: Extra upper leaves */}
             {(garden.stage === 'leafy' || garden.stage === 'bloom') && (
               <>
@@ -142,12 +176,19 @@ export function MoodGarden({ garden }: MoodGardenProps) {
               </>
             )}
 
-            {/* Stage 2 Bud */}
+            {/* Stage 2 Bud tinted with dominant Plutchik color */}
             {garden.stage === 'leafy' && (
-              <circle cx="120" cy="72" r="11" fill="#F4D35E" stroke="#111D67" strokeWidth="2.2" />
+              <circle
+                cx="120"
+                cy="72"
+                r="11.5"
+                fill={garden.dominantColorHex}
+                stroke="#111D67"
+                strokeWidth="2.2"
+              />
             )}
 
-            {/* Stage 3: 8-Petal Plutchik Flower tinted by weekly check-in colors */}
+            {/* Stage 3: 8-Petal Plutchik Flower tinted by weekly check-in & artwork colors */}
             {garden.stage === 'bloom' && (
               <g>
                 {garden.petalColors.map((hex, idx) => {
@@ -174,7 +215,7 @@ export function MoodGarden({ garden }: MoodGardenProps) {
       </Card>
 
       <div className="space-y-4">
-        <Card tone="sand" className="space-y-3">
+        <Card tone="surface" className="space-y-3">
           <div className="flex items-center gap-2">
             <Sprout className="h-5 w-5 text-secondary" aria-hidden="true" />
             <h2 className="font-serif text-xl font-semibold text-ink">
@@ -187,12 +228,66 @@ export function MoodGarden({ garden }: MoodGardenProps) {
               <span>{t('experience.gardenBloomTarget')}</span>
               <span>{Math.min(garden.waterDrops, 7)}/7</span>
             </div>
-            <div className="h-3 w-full overflow-hidden rounded-full border border-border-subtle bg-surface">
+            <div className="h-3 w-full overflow-hidden rounded-full border border-border-subtle bg-paper">
               <div
                 className="h-full bg-primary transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
+          </div>
+
+          {/* Full-picture Weekly Palette Spectrum linked from Check-in & Coloring */}
+          <div className="space-y-2 rounded-sm border border-border-subtle bg-paper p-3">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+              <Palette className="h-4 w-4 text-primary" aria-hidden="true" />
+              <span>{t('experience.gardenPaletteTitle')}</span>
+            </div>
+
+            {garden.hasPaletteData ? (
+              <>
+                <p className="text-xs text-muted">
+                  {t('experience.gardenPaletteDominant', {
+                    color: garden.dominantColorName,
+                    emotion: garden.dominantEmotionLabel,
+                  })}
+                </p>
+                <div
+                  className="flex h-3 w-full overflow-hidden rounded-full border border-ink/15"
+                  role="img"
+                  aria-label={t('experience.gardenPaletteBarAria')}
+                >
+                  {garden.weeklyPalette.map((sw) => (
+                    <div
+                      key={sw.branch}
+                      style={{
+                        width: `${Math.max(sw.percent, 6)}%`,
+                        backgroundColor: sw.colorHex,
+                      }}
+                      title={`${sw.colorName} · ${sw.label} (${sw.percent}%)`}
+                    />
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  {garden.weeklyPalette.map((sw) => (
+                    <span
+                      key={sw.branch}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-paper px-2.5 py-0.5 text-[11px] font-medium text-ink"
+                    >
+                      <span
+                        className="h-2.5 w-2.5 rounded-full border border-ink/20"
+                        style={{ backgroundColor: sw.colorHex }}
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {sw.colorName} · {sw.label} ({sw.percent}%)
+                      </span>
+                    </span>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p className="text-xs text-muted">{t('experience.gardenPaletteEmpty')}</p>
+            )}
           </div>
 
           <ul className="space-y-2 pt-2 text-sm text-ink">

@@ -190,6 +190,57 @@ describe('Milestone 1 — Brand Identity, Splash, 6-Tab Nav, Ecosystem, Support 
 
     expect(await screen.findByText(/Đã thêm ô màu của bạn/)).toBeInTheDocument();
     expect(screen.getByText(/Hôm nay mình đã cố gắng hết sức rồi\./)).toBeInTheDocument();
+
+    // Hovering a tile shows its preview popover and allows sending a hug directly from the hover card
+    const secondTileButton = screen.getByRole('button', { name: /Tin tưởng:/ });
+    const secondTileItem = secondTileButton.closest('[role="listitem"]') as HTMLElement;
+    fireEvent.mouseEnter(secondTileItem);
+    const hoverHugButtons = screen.getAllByRole('button', { name: /Gửi một cái ôm \(19\)/ });
+    expect(hoverHugButtons.length).toBeGreaterThanOrEqual(2);
+    fireEvent.click(hoverHugButtons[0]!);
+    expect(await screen.findByText(/Đã gửi một cái ôm ấm áp/)).toBeInTheDocument();
+  });
+
+  it('allows contributing an anonymous mosaic tile directly after completing a CBT exercise', async () => {
+    window.sessionStorage.setItem('hoa:splash-seen:v1', '1');
+    window.location.hash = '#/bai-tap/thought-reframing';
+    render(<App />);
+
+    fireEvent.change(await screen.findByLabelText(/Suy nghĩ cần xem lại/), {
+      target: { value: 'Mình thấy hơi lo trước buổi thuyết trình tiếng Anh.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
+
+    fireEvent.click(await screen.findByLabelText(/Bằng chứng thật sự là gì/, { selector: 'input' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
+
+    fireEvent.change(await screen.findByLabelText(/Suy nghĩ mới cân bằng hơn/), {
+      target: { value: 'Mình đã chuẩn bị kỹ dàn ý và có thể nói chậm rãi từng câu.' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Tiếp tục' }));
+
+    // Summary view shows optional Mosaic contribution card
+    expect(
+      await screen.findByRole('heading', {
+        name: /Đóng góp 1 Ô màu cảm xúc lên Bức Tường ULIS/,
+      })
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Góp ô màu ẩn danh/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Gợi ý từ câu cân bằng vừa viết/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Gửi ô màu lên tường/ }));
+
+    expect(
+      await screen.findByText(/Đã gửi ô màu ẩn danh lên Bức Tường Màu ULIS/)
+    ).toBeInTheDocument();
+
+    // Jump to HomePage and verify the newly posted tile is on the mosaic wall
+    fireEvent.click(screen.getByRole('link', { name: /Xem Bức Tường Màu trên Trang chủ/ }));
+    expect(
+      await screen.findByText(/Mình đã chuẩn bị kỹ dàn ý và có thể nói chậm rãi từng câu\./)
+    ).toBeInTheDocument();
   });
 
   it('shows real UPC contact on /ho-tro and 4 notebook parts + CBT science on /huong-dan', async () => {

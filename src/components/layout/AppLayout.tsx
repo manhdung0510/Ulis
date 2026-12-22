@@ -1,16 +1,16 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Droplets, Sprout } from 'lucide-react';
+import { Droplets, Flower2, Sprout } from 'lucide-react';
 import hoaAvatar from '@/assets/brand/hoa-avatar.webp';
 import { DemoNotice } from '@/components/ui/DemoNotice';
 import { FEATURES } from '@/config/features';
 import { FEEDBACK_FORM_URL } from '@/config/app';
 import { changeAppLanguage } from '@/i18n';
+import { experienceService, type GardenState } from '@/services/experienceService';
 import {
   clearAllUserDataInStorage,
   isUsingMemoryFallback,
-  readStorageState,
 } from '@/services/storage';
 import { useToast } from '@/components/ui/useToast';
 import { DeleteAllDataDialog } from './DeleteAllDataDialog';
@@ -31,18 +31,23 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
 
+  const currentLang: AppLanguage = i18n.language === 'en' ? 'en' : 'vi';
+
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [memoryFallback, setMemoryFallback] = useState(() => isUsingMemoryFallback());
-  const [waterDrops, setWaterDrops] = useState<number>(() => readStorageState().waterDrops ?? 0);
+  const [garden, setGarden] = useState<GardenState>(() =>
+    experienceService.getGardenState(currentLang)
+  );
+  const waterDrops = garden.waterDrops;
 
   useEffect(() => {
     setMemoryFallback(isUsingMemoryFallback());
-    setWaterDrops(readStorageState().waterDrops ?? 0);
-  }, [location.pathname]);
+    setGarden(experienceService.getGardenState(currentLang));
+  }, [location.pathname, currentLang]);
 
   useEffect(() => {
     const syncDrops = () => {
-      setWaterDrops(readStorageState().waterDrops ?? 0);
+      setGarden(experienceService.getGardenState(currentLang));
     };
     window.addEventListener('hoa:data-reset', syncDrops);
     window.addEventListener('hoa:garden-updated', syncDrops);
@@ -50,9 +55,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       window.removeEventListener('hoa:data-reset', syncDrops);
       window.removeEventListener('hoa:garden-updated', syncDrops);
     };
-  }, []);
-
-  const currentLang: AppLanguage = i18n.language === 'en' ? 'en' : 'vi';
+  }, [currentLang]);
 
   const navItems = [
     { to: '/', label: t('nav.home'), icon: HomeIcon, end: true },
@@ -70,7 +73,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
   const handleDeleteAll = () => {
     clearAllUserDataInStorage();
-    setWaterDrops(0);
+    setGarden(experienceService.getGardenState(currentLang));
     showToast(t('journal.deleteAllSuccessToast'));
     navigate('/', { replace: true });
     window.dispatchEvent(new CustomEvent('hoa:data-reset'));
@@ -142,9 +145,34 @@ export function AppLayout({ children }: { children: ReactNode }) {
               to="/trai-nghiem"
               aria-label={t('nav.sproutAriaLabel', { count: waterDrops })}
               title={t('nav.sproutTitle')}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-border-subtle bg-sand/90 px-2.5 text-xs font-semibold text-ink transition-colors hover:border-border-strong hover:bg-primary-soft"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-sm border border-border-strong bg-surface px-2.5 text-xs font-semibold text-ink shadow-soft transition-colors hover:bg-sand"
             >
-              <Sprout className="h-4 w-4 text-secondary" aria-hidden="true" />
+              <span
+                className="flex h-6 w-6 items-center justify-center rounded-full border border-ink/20 bg-surface"
+                style={{
+                  boxShadow: garden.hasPaletteData
+                    ? `0 0 0 2px ${garden.dominantColorHex}`
+                    : undefined,
+                }}
+                aria-hidden="true"
+              >
+                {garden.stage === 'bloom' ? (
+                  <Flower2 className="h-3.5 w-3.5 text-primary" />
+                ) : (
+                  <Sprout className="h-3.5 w-3.5 text-secondary" />
+                )}
+              </span>
+              {garden.hasPaletteData && (
+                <span className="hidden items-center -space-x-1 sm:inline-flex" aria-hidden="true">
+                  {garden.weeklyPalette.slice(0, 3).map((sw) => (
+                    <span
+                      key={sw.branch}
+                      className="h-2.5 w-2.5 rounded-full border border-surface"
+                      style={{ backgroundColor: sw.colorHex }}
+                    />
+                  ))}
+                </span>
+              )}
               <Droplets className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
               <span>{waterDrops}</span>
             </Link>
@@ -208,7 +236,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => setDeleteDialogOpen(true)}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center text-left text-primary underline underline-offset-4 hover:text-primary-hover"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center text-left underline underline-offset-4 hover:text-primary"
                 >
                   {t('footer.deleteDataLink')}
                 </button>

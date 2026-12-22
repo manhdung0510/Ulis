@@ -10,51 +10,46 @@ export const exercisesContentEn: ExercisesContent = {
           'Briefly record the situation, timing, or specific event that sparked this feeling.',
         label: 'Situation',
         placeholder:
-          'For example: Wednesday morning right before my speaking presentation, my heart raced and I forgot my opening line...',
+          'For example: This morning when my lecturer called my name to answer in front of class...',
         example:
           'Yesterday afternoon in the library, I saw my midterm grade was 6.5 when I had aimed for 8.0.',
       },
       thoughtEmotion: {
         title: '2. What emotion & automatic thought showed up?',
         instruction:
-          'Pause to pick a Plutchik emotion (or sketch freely) and jot down the first thought that flashed through your mind.',
-        thoughtLabel: 'What went through my mind',
+          'Pause for a moment to name your emotion and record the first automatic thought that popped into your mind.',
+        thoughtLabel: 'Automatic thought running in my mind',
         thoughtPlaceholder: 'For example: "I am terrible at this, I am going to fail the final..."',
-        emotionLabel: 'Strongest emotion in that moment',
-        intensityLabel: 'Initial emotion intensity (1–5)',
+        emotionLabel: 'Plutchik Emotion Check-in (8 branches × 3 levels)',
+        intensityLabel: 'Initial emotion level',
         example: 'Thought: "I am not making any progress." Emotion: Fear (Apprehension).',
       },
       distortions: {
-        title: '3. Does this thought reflect any cognitive pattern?',
+        title: '3. Does this thought belong to any cognitive distortion?',
         instruction:
-          'Browse the 4 grouped tabs of thinking patterns below, or choose "I\'m not sure yet" for a quick 2-step guide.',
+          'Identify thinking habits that may be unintentionally amplifying your stress right now.',
         unsureLabel: "I'm not sure yet",
         unsureDescription: 'Open a gentle 2-step helper to narrow down 1–2 closest patterns.',
         example:
           'Thinking "I am not making any progress" from one quiz could reflect "Overgeneralization" or "All-or-Nothing Thinking".',
       },
-      evidence: {
-        title: '4. Examine the evidence',
-        instruction:
-          'Look at the thought like a fair observer: what supports it, and what facts point to a fuller picture?',
-        forLabel: 'What makes this thought feel true? (optional)',
-        forPlaceholder: 'For example: This score was lower than the goal I set...',
-        againstLabel: 'What facts show this thought is not the whole truth?',
-        againstPlaceholder:
-          'For example: My group presentation went well two weeks ago, and I only recently switched study methods...',
-        example:
-          'For: 6.5 is below my target. Against: I passed comfortably, and my pronunciation got positive feedback earlier this month.',
-      },
       reframe: {
-        title: '5. Write a balanced thought & notice the shift',
+        title: '4. Find a more realistic & gentler perspective',
         instruction:
-          'Use any prompt frame below to craft a kinder thought, then re-rate tension and select how you feel now.',
-        balancedLabel: 'More balanced thought',
+          'Untangle thinking traps by trying 1–3 gentle reflection questions to widen your view.',
+        balancedLabel: 'Complete reframed thought',
         balancedPlaceholder:
           'For example: "A 6.5 is lower than I hoped, and it shows me what to review—it does not mean I am incapable."',
-        afterIntensityLabel: 'Tension level after reframing (1–5)',
         example:
           '"This result is not what I aimed for, yet one midterm does not define the whole semester. I can ask my lecturer or a classmate about the parts I missed."',
+      },
+      afterIntensity: {
+        title: '5. Look back & notice how you feel now',
+        instruction:
+          'Drag the slider (or tap) to rate your current tension level after completing your reframed thought in Step 4.',
+        afterIntensityLabel: 'Re-rate tension level',
+        example:
+          'Even shifting one notch from Strong to Moderate or Mild creates meaningful breathing room.',
       },
     },
   },
@@ -213,7 +208,7 @@ export const exercisesContentEn: ExercisesContent = {
     otherOption: {
       id: 'other',
       label: 'Other / Unclear emotion',
-      description: 'For moments that feel mixed, foggy, or easier to sketch than put into words.',
+      description: 'For moments when you feel foggy, mixed up, empty, or find it hard to put feelings into words.',
     },
     bodySensations: [
       { id: 'shoulders', label: 'Tightness in shoulders or neck' },

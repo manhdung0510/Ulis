@@ -110,7 +110,7 @@ export function AppointmentsTab({
               <Button
                 variant="quiet"
                 onClick={() => setCancelTarget(item)}
-                className="!px-3 text-xs text-primary"
+                className="!px-3 text-xs"
               >
                 <TrashIcon size={15} />
                 <span>{t('consult.cancelAppointment')}</span>

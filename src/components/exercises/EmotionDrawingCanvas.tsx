@@ -6,16 +6,35 @@ import { Eraser, Undo2 } from 'lucide-react';
 interface StrokeRecord {
   color: string;
   size: number;
+  opacity?: number;
   points: Array<[number, number, number]>;
 }
 
+const CANVAS_WIDTH = 640;
+const CANVAS_HEIGHT = 400;
+
 const PEN_COLORS = [
+  { id: 'charcoal', hex: '#1F2430', labelVi: 'Đen than', labelEn: 'Charcoal Black' },
+  { id: 'slate', hex: '#64748B', labelVi: 'Xám chì', labelEn: 'Slate Gray' },
   { id: 'navy', hex: '#111D67', labelVi: 'Xanh đêm', labelEn: 'Deep Navy' },
   { id: 'cobalt', hex: '#2344DC', labelVi: 'Xanh dương', labelEn: 'Cobalt' },
+  { id: 'sky', hex: '#5FA8D3', labelVi: 'Xanh da trời', labelEn: 'Sky Blue' },
   { id: 'sage', hex: '#3A6B5C', labelVi: 'Xanh dịu', labelEn: 'Calm Sage' },
-  { id: 'amber', hex: '#D4812A', labelVi: 'Cam ấm', labelEn: 'Warm Amber' },
-  { id: 'coral', hex: '#C44B3F', labelVi: 'Đỏ cam', labelEn: 'Coral' },
+  { id: 'teal', hex: '#2A9D8F', labelVi: 'Xanh ngọc', labelEn: 'Teal' },
+  { id: 'yellow', hex: '#E9C46A', labelVi: 'Vàng ấm', labelEn: 'Warm Yellow' },
+  { id: 'amber', hex: '#F4A261', labelVi: 'Cam đào', labelEn: 'Warm Peach' },
+  { id: 'coral', hex: '#C44B3F', labelVi: 'Đỏ san hô', labelEn: 'Coral Red' },
+  { id: 'rose', hex: '#D9779B', labelVi: 'Hồng dịu', labelEn: 'Soft Rose' },
+  { id: 'violet', hex: '#7A5C91', labelVi: 'Tím trầm', labelEn: 'Muted Violet' },
 ];
+
+type BrushMode = 'fine' | 'wide' | 'wash';
+
+const BRUSH_PRESETS: Record<BrushMode, { size: number; opacity: number; labelKey: string }> = {
+  fine: { size: 7, opacity: 1, labelKey: 'exercises.canvasFineBrush' },
+  wide: { size: 15, opacity: 1, labelKey: 'exercises.canvasWideBrush' },
+  wash: { size: 32, opacity: 0.42, labelKey: 'exercises.canvasWashBrush' },
+};
 
 function getSvgPathFromStroke(stroke: number[][]): string {
   if (stroke.length === 0) return '';
@@ -54,7 +73,8 @@ export function EmotionDrawingCanvas({ value, onChange, isEn }: EmotionDrawingCa
   });
   const [activePoints, setActivePoints] = useState<Array<[number, number, number]>>([]);
   const [activeColor, setActiveColor] = useState(PEN_COLORS[0]!.hex);
-  const [strokeSize, setStrokeSize] = useState<number>(8);
+  const [brushMode, setBrushMode] = useState<BrushMode>('fine');
+  const activeBrush = BRUSH_PRESETS[brushMode];
 
   const commitStrokes = (next: StrokeRecord[]) => {
     setStrokes(next);
@@ -63,20 +83,36 @@ export function EmotionDrawingCanvas({ value, onChange, isEn }: EmotionDrawingCa
       return;
     }
     // Keep serialized stroke payload compact in localStorage
-    const trimmed = next.slice(-24);
+    const trimmed = next.slice(-30);
     onChange(JSON.stringify(trimmed));
   };
 
   const toSvgCoords = (event: PointerEvent<SVGSVGElement>): [number, number, number] => {
     const svg = svgRef.current;
-    if (!svg) return [0, 0, event.pressure || 0.5];
+    const pressure = event.pressure > 0 ? event.pressure : 0.5;
+    if (!svg) return [0, 0, pressure];
+
+    // Prefer exact SVG screen CTM so pointer aligns 1:1 with rendered viewBox at any size
+    if (typeof svg.getScreenCTM === 'function') {
+      const ctm = svg.getScreenCTM();
+      if (ctm && ctm.a !== 0 && ctm.d !== 0) {
+        const x = (event.clientX - ctm.e) / ctm.a;
+        const y = (event.clientY - ctm.f) / ctm.d;
+        return [
+          Math.round(x * 10) / 10,
+          Math.round(y * 10) / 10,
+          pressure,
+        ];
+      }
+    }
+
     const rect = svg.getBoundingClientRect();
-    const scaleX = 480 / Math.max(rect.width, 1);
-    const scaleY = 260 / Math.max(rect.height, 1);
+    const scaleX = CANVAS_WIDTH / Math.max(rect.width, 1);
+    const scaleY = CANVAS_HEIGHT / Math.max(rect.height, 1);
     return [
       Math.round((event.clientX - rect.left) * scaleX * 10) / 10,
       Math.round((event.clientY - rect.top) * scaleY * 10) / 10,
-      event.pressure > 0 ? event.pressure : 0.5,
+      pressure,
     ];
   };
 
@@ -95,7 +131,8 @@ export function EmotionDrawingCanvas({ value, onChange, isEn }: EmotionDrawingCa
     if (activePoints.length === 0) return;
     const completed: StrokeRecord = {
       color: activeColor,
-      size: strokeSize,
+      size: activeBrush.size,
+      opacity: activeBrush.opacity,
       points: activePoints,
     };
     setActivePoints([]);
@@ -105,6 +142,7 @@ export function EmotionDrawingCanvas({ value, onChange, isEn }: EmotionDrawingCa
   const renderedPaths = useMemo(() => {
     return strokes.map((s) => ({
       color: s.color,
+      opacity: s.opacity ?? 1,
       d: getSvgPathFromStroke(
         getStroke(s.points, {
           size: s.size,
@@ -120,18 +158,22 @@ export function EmotionDrawingCanvas({ value, onChange, isEn }: EmotionDrawingCa
     if (activePoints.length === 0) return '';
     return getSvgPathFromStroke(
       getStroke(activePoints, {
-        size: strokeSize,
+        size: activeBrush.size,
         thinning: 0.45,
         smoothing: 0.5,
         streamline: 0.5,
       })
     );
-  }, [activePoints, strokeSize]);
+  }, [activePoints, activeBrush.size]);
 
   return (
-    <div className="space-y-3 rounded-sm border border-border-subtle bg-paper p-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('exercises.canvasColorsLabel')}>
+    <div className="mx-auto max-w-4xl space-y-3.5 rounded-sm border border-border-subtle bg-paper p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          role="group"
+          aria-label={t('exercises.canvasColorsLabel')}
+        >
           {PEN_COLORS.map((c) => {
             const active = activeColor === c.hex;
             return (
@@ -141,9 +183,12 @@ export function EmotionDrawingCanvas({ value, onChange, isEn }: EmotionDrawingCa
                 onClick={() => setActiveColor(c.hex)}
                 aria-label={isEn ? c.labelEn : c.labelVi}
                 aria-pressed={active}
+                title={isEn ? c.labelEn : c.labelVi}
                 className={[
                   'inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-sm border transition-transform',
-                  active ? 'border-ink ring-2 ring-primary ring-offset-1' : 'border-border-subtle bg-surface',
+                  active
+                    ? 'scale-[1.04] border-ink ring-2 ring-primary ring-offset-1'
+                    : 'border-border-subtle bg-surface hover:border-border-strong',
                 ].join(' ')}
               >
                 <span
@@ -155,14 +200,26 @@ export function EmotionDrawingCanvas({ value, onChange, isEn }: EmotionDrawingCa
           })}
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setStrokeSize((prev) => (prev === 8 ? 14 : 8))}
-            className="inline-flex min-h-[44px] cursor-pointer items-center rounded-sm border border-border-subtle bg-surface px-3 text-xs font-medium text-ink hover:bg-sand"
-          >
-            {strokeSize === 8 ? t('exercises.canvasFineBrush') : t('exercises.canvasWideBrush')}
-          </button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(['fine', 'wide', 'wash'] as BrushMode[]).map((mode) => {
+            const selected = brushMode === mode;
+            return (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => setBrushMode(mode)}
+                aria-pressed={selected}
+                className={[
+                  'inline-flex min-h-[44px] cursor-pointer items-center rounded-sm border px-3 text-xs font-medium transition-colors',
+                  selected
+                    ? 'border-primary bg-primary-soft text-primary'
+                    : 'border-border-subtle bg-surface text-ink hover:bg-sand',
+                ].join(' ')}
+              >
+                {t(BRUSH_PRESETS[mode].labelKey)}
+              </button>
+            );
+          })}
           <button
             type="button"
             disabled={strokes.length === 0}
@@ -186,19 +243,20 @@ export function EmotionDrawingCanvas({ value, onChange, isEn }: EmotionDrawingCa
 
       <svg
         ref={svgRef}
-        viewBox="0 0 480 260"
+        viewBox={`0 0 ${CANVAS_WIDTH} ${CANVAS_HEIGHT}`}
+        preserveAspectRatio="xMidYMid meet"
         role="img"
         aria-label={t('exercises.canvasAriaLabel')}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={finishStroke}
         onPointerCancel={finishStroke}
-        className="h-56 w-full touch-none rounded-sm border border-dashed border-border-strong bg-surface shadow-soft"
+        className="aspect-[16/10] w-full cursor-crosshair touch-none rounded-sm border border-dashed border-border-strong bg-surface shadow-soft"
       >
         {renderedPaths.map((p, idx) => (
-          <path key={idx} d={p.d} fill={p.color} />
+          <path key={idx} d={p.d} fill={p.color} fillOpacity={p.opacity} />
         ))}
-        {activePath && <path d={activePath} fill={activeColor} />}
+        {activePath && <path d={activePath} fill={activeColor} fillOpacity={activeBrush.opacity} />}
       </svg>
 
       <p className="text-xs text-muted">

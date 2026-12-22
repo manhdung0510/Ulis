@@ -20,8 +20,9 @@ description: >-
    ```powershell
    npm test; if ($LASTEXITCODE -eq 0) { npm run lint }; if ($LASTEXITCODE -eq 0) { npx tsc --noEmit }; if ($LASTEXITCODE -eq 0) { npm run build }
    ```
+   Sync `hoa-status.html` (`npm run status:sync` or `node scripts/sync-status.mjs`) after updating `.hoa-status-state.json` (or run `npm run qa:gate` directly).
 2. **Binary & Cache Audit**:
-   Run `git status --short`. **Do not** run blind `git add .` when `docs/` contains large raw `.pdf`, `.zip`, or uncompressed cover `.png` files (`> 5 MB`). Stage explicit valid paths (`src/`, `docs/*.md`, `src/assets/brand/`, `vercel.json`, `AGENTS.md`, `README.md`, `package.json`).
+   Run `git status --short`. **Do not** run blind `git add .` when `docs/` contains large raw `.pdf`, `.zip`, or uncompressed cover `.png` files (`> 5 MB`), or local scratch files (`prompt.ini`, gitignored `.hoa-status-state.json`, `hoa-status.html`). Stage explicit valid paths (`src/`, `docs/*.md`, `src/assets/brand/`, `vercel.json`, `AGENTS.md`, `README.md`, `package.json`, `scripts/`, `dist/` when tracked).
 3. **Commit**:
    Run `git add <explicit paths>; if ($LASTEXITCODE -eq 0) { git commit -m "<clear message>" }`.
    *(In restricted sandboxes where `.git/index.lock` raises `Permission denied`, retry only the git lock command with sandbox bypass and identical `toolSummary`.)*
@@ -30,4 +31,4 @@ description: >-
    - Primary production updates via Vercel Git Integration (`https://ulis-pi.vercel.app`).
    - Backup updates via `.github/workflows/deploy.yml` (`https://manhdung0510.github.io/Ulis/`).
 5. **Verify Live Output (optional CLI/endpoint check)**:
-   Run `vercel ls` or `vercel inspect https://ulis-pi.vercel.app`, and never mark live visuals verified without checking an actual browser or live deployment status.
+   Run `vercel ls`, `vercel inspect https://ulis-pi.vercel.app`, or an HTTP probe (`fetch`/status check) **outside the sandbox** (`BypassSandbox: true` only for these network/Vercel CLI commands — inside the Windows sandbox, `vercel` fails with `EPERM` on `AppData\Roaming\com.vercel.cli\Data` and outbound HTTPS is blocked). Never mark live visuals verified without checking an actual browser or live deployment status.

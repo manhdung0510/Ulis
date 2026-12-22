@@ -1,30 +1,31 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Heart, Palette, Plus, X } from 'lucide-react';
+import { Heart, Plus, X } from 'lucide-react';
+import { MosaicTileComposer } from '@/components/home/MosaicTileComposer';
 import { Card } from '@/components/ui/Card';
 import { buttonClasses } from '@/components/ui/buttonStyles';
 import { Tag } from '@/components/ui/Tag';
-import { TextArea } from '@/components/ui/TextArea';
 import { useToast } from '@/components/ui/useToast';
-import { mosaicContentEn } from '@/content/en/mosaic';
-import { mosaicContentVi } from '@/content/vi/mosaic';
 import { mosaicService } from '@/services/mosaicService';
 import type { AppLanguage, PeerColorTile } from '@/types/domain';
+
+function getPopoverPositionClass(index: number): string {
+  const col = index % 8;
+  if (col <= 1) return 'left-0';
+  if (col >= 6) return 'right-0';
+  return 'left-1/2 -translate-x-1/2';
+}
 
 export function PeerColorMosaic() {
   const { t, i18n } = useTranslation();
   const { showToast } = useToast();
   const lang: AppLanguage = i18n.language === 'en' ? 'en' : 'vi';
-  const bundle = lang === 'en' ? mosaicContentEn : mosaicContentVi;
 
   const [tiles, setTiles] = useState<PeerColorTile[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [huggedIds, setHuggedIds] = useState<string[]>(() => mosaicService.getHuggedIds());
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [selectedPresetId, setSelectedPresetId] = useState(bundle.presets[0]?.id ?? 'joy');
-  const [messageInput, setMessageInput] = useState('');
-  const [formError, setFormError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
 
   const loadTiles = useCallback(async () => {
     const loaded = await mosaicService.getTiles(lang);
@@ -45,8 +46,6 @@ export function PeerColorMosaic() {
   }, [loadTiles]);
 
   const activeTile = tiles.find((item) => item.id === selectedId) ?? tiles[0] ?? null;
-  const activePreset =
-    bundle.presets.find((item) => item.id === selectedPresetId) ?? bundle.presets[0]!;
 
   const handleSendHug = async (tileId: string) => {
     const res = await mosaicService.sendHug(tileId);
@@ -63,52 +62,23 @@ export function PeerColorMosaic() {
     }
   };
 
-  const handleAddTile = async (event: FormEvent) => {
-    event.preventDefault();
-    const trimmed = messageInput.trim();
-    if (trimmed.length < 6) {
-      setFormError(t('home.mosaicMinLengthError'));
-      return;
-    }
-
-    setSubmitting(true);
-    setFormError(null);
-    try {
-      const created = await mosaicService.addTile({
-        colorHex: activePreset.colorHex,
-        emotionLabel: activePreset.label,
-        message: trimmed,
-      });
-      setTiles((prev) => [created, ...prev]);
-      setSelectedId(created.id);
-      setMessageInput('');
-      setIsFormOpen(false);
-      showToast(t('home.mosaicAddedToast'));
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   return (
     <section aria-labelledby="mosaic-heading" className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
+        <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <h2 id="mosaic-heading" className="font-serif text-2xl font-semibold text-ink">
               {t('home.mosaicTitle')}
             </h2>
             <Tag tone="primary">{t('home.mosaicTag')}</Tag>
           </div>
-          <p className="max-w-2xl text-sm text-muted">{t('home.mosaicSubtitle')}</p>
+          <p className="text-sm text-muted">{t('home.mosaicSubtitle')}</p>
         </div>
 
         <button
           type="button"
-          onClick={() => {
-            setIsFormOpen((prev) => !prev);
-            setFormError(null);
-          }}
-          className={buttonClasses(isFormOpen ? 'quiet' : 'secondary')}
+          onClick={() => setIsFormOpen((prev) => !prev)}
+          className={buttonClasses('quiet')}
         >
           {isFormOpen ? (
             <>
@@ -125,64 +95,14 @@ export function PeerColorMosaic() {
       </div>
 
       {isFormOpen && (
-        <Card tone="surface" className="space-y-4 border-border-strong/50">
-          <form onSubmit={handleAddTile} className="space-y-4">
-            <div className="space-y-2">
-              <p className="text-sm font-medium text-ink">{t('home.mosaicPickColorLabel')}</p>
-              <div className="flex flex-wrap gap-2">
-                {bundle.presets.map((preset) => {
-                  const selected = preset.id === activePreset.id;
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => setSelectedPresetId(preset.id)}
-                      aria-pressed={selected}
-                      className={[
-                        'inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors',
-                        selected
-                          ? 'border-primary bg-primary-soft text-primary'
-                          : 'border-border-subtle bg-paper text-ink hover:border-border-strong',
-                      ].join(' ')}
-                    >
-                      <span
-                        className="h-3.5 w-3.5 rounded-full border border-ink/20"
-                        style={{ backgroundColor: preset.colorHex }}
-                        aria-hidden="true"
-                      />
-                      <span>{preset.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <TextArea
-              id="mosaic-message-input"
-              label={t('home.mosaicMessageLabel')}
-              placeholder={t('home.mosaicMessagePlaceholder')}
-              value={messageInput}
-              onChange={(event) => {
-                setMessageInput(event.target.value);
-                if (formError) setFormError(null);
-              }}
-              maxLength={160}
-              showSupportHint={false}
-              error={formError ?? undefined}
-            />
-
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-muted">{t('home.mosaicAnonymousHint')}</p>
-              <button
-                type="submit"
-                disabled={submitting}
-                className={buttonClasses('primary')}
-              >
-                <Palette className="h-4 w-4" aria-hidden="true" />
-                <span>{t('home.mosaicSubmitButton')}</span>
-              </button>
-            </div>
-          </form>
+        <Card tone="surface" className="border-border-strong/50">
+          <MosaicTileComposer
+            onCreated={(created) => {
+              setTiles((prev) => [created, ...prev]);
+              setSelectedId(created.id);
+              setIsFormOpen(false);
+            }}
+          />
         </Card>
       )}
 
@@ -192,13 +112,26 @@ export function PeerColorMosaic() {
           aria-label={t('home.mosaicWallAriaLabel')}
           className="grid grid-cols-4 gap-2.5 sm:grid-cols-8 sm:gap-3"
         >
-          {tiles.map((tile) => {
+          {tiles.map((tile, index) => {
             const isSelected = activeTile?.id === tile.id;
+            const isHovered = hoveredId === tile.id;
+            const isHugged = huggedIds.includes(tile.id);
+
             return (
-              <div key={tile.id} role="listitem">
+              <div
+                key={tile.id}
+                role="listitem"
+                className="relative"
+                onMouseEnter={() => {
+                  setHoveredId(tile.id);
+                  setSelectedId(tile.id);
+                }}
+                onMouseLeave={() => {
+                  setHoveredId((prev) => (prev === tile.id ? null : prev));
+                }}
+              >
                 <button
                   type="button"
-                  onMouseEnter={() => setSelectedId(tile.id)}
                   onFocus={() => setSelectedId(tile.id)}
                   onClick={() => setSelectedId(tile.id)}
                   aria-label={`${tile.emotionLabel}: ${tile.message}`}
@@ -215,6 +148,52 @@ export function PeerColorMosaic() {
                     {tile.hugs}
                   </span>
                 </button>
+
+                {isHovered && (
+                  <div
+                    className={[
+                      'hidden sm:block absolute bottom-full z-20 pb-2 w-64',
+                      getPopoverPositionClass(index),
+                    ].join(' ')}
+                  >
+                    <div className="space-y-2.5 rounded-sm border border-border-strong/50 bg-surface p-3 shadow-card">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-primary">
+                          <span
+                            className="h-3 w-3 rounded-full border border-ink/20"
+                            style={{ backgroundColor: tile.colorHex }}
+                            aria-hidden="true"
+                          />
+                          {tile.emotionLabel}
+                        </span>
+                        <span className="text-[11px] font-medium text-muted">
+                          {tile.hugs}
+                        </span>
+                      </div>
+
+                      <p className="text-xs leading-relaxed text-ink">“{tile.message}”</p>
+
+                      <button
+                        type="button"
+                        onClick={() => void handleSendHug(tile.id)}
+                        className={buttonClasses(
+                          isHugged ? 'quiet' : 'secondary',
+                          isHugged
+                            ? 'w-full text-xs font-semibold'
+                            : 'w-full text-xs !border-border-strong !bg-surface font-semibold shadow-soft hover:!bg-primary-soft'
+                        )}
+                      >
+                        <Heart
+                          className={`h-3.5 w-3.5 ${isHugged ? 'fill-primary text-primary' : 'text-ink'}`}
+                          aria-hidden="true"
+                        />
+                        <span>
+                          {t('home.mosaicHugButton')} ({tile.hugs})
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             );
           })}
@@ -241,11 +220,13 @@ export function PeerColorMosaic() {
               onClick={() => void handleSendHug(activeTile.id)}
               className={buttonClasses(
                 huggedIds.includes(activeTile.id) ? 'quiet' : 'secondary',
-                'shrink-0'
+                huggedIds.includes(activeTile.id)
+                  ? 'shrink-0 font-semibold'
+                  : 'shrink-0 !border-border-strong !bg-surface font-semibold shadow-soft hover:!bg-primary-soft'
               )}
             >
               <Heart
-                className={`h-4 w-4 ${huggedIds.includes(activeTile.id) ? 'fill-primary text-primary' : 'text-primary'}`}
+                className={`h-4 w-4 ${huggedIds.includes(activeTile.id) ? 'fill-primary text-primary' : 'text-ink'}`}
                 aria-hidden="true"
               />
               <span>

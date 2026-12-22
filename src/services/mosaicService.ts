@@ -1,10 +1,49 @@
 import { mosaicContentEn } from '@/content/en/mosaic';
 import { mosaicContentVi } from '@/content/vi/mosaic';
-import type { AppLanguage, PeerColorTile } from '@/types/domain';
+import type { AppLanguage, ExerciseSummary, PeerColorTile } from '@/types/domain';
 import { waitSimulatedDelay } from './delay';
 import { readStorageState, registerMosaicSeedProvider, updateStorageState } from './storage';
 
 registerMosaicSeedProvider(() => mosaicContentVi.seedTiles);
+
+const LEGACY_EMOTION_TO_PRESET: Record<string, string> = {
+  peaceful: 'trust',
+  joyful: 'joy',
+  anxious: 'fear',
+  stressed: 'fear',
+  sad: 'sadness',
+  tired: 'disgust',
+  angry: 'anger',
+  confused: 'surprise',
+};
+
+const GROUP_TO_PRESET: Record<string, string> = {
+  joy: 'joy',
+  sadness: 'sadness',
+  anger: 'anger',
+  fear: 'fear',
+  disgust: 'disgust',
+  other: 'anticipation',
+};
+
+/**
+ * Suy ra mã gam màu Mosaic gần nhất với cảm xúc trong bản tóm tắt bài tập CBT.
+ */
+export function inferMosaicPresetFromSummary(summary: ExerciseSummary): string {
+  const branch = summary.emotionBefore?.plutchik?.primaryBranch;
+  if (branch) return branch;
+
+  const legacyEmotion = summary.emotionBefore?.emotion;
+  if (legacyEmotion && LEGACY_EMOTION_TO_PRESET[legacyEmotion]) {
+    return LEGACY_EMOTION_TO_PRESET[legacyEmotion]!;
+  }
+
+  if (summary.emotionGroup && GROUP_TO_PRESET[summary.emotionGroup]) {
+    return GROUP_TO_PRESET[summary.emotionGroup]!;
+  }
+
+  return 'trust';
+}
 
 export interface AddMosaicTileInput {
   colorHex: string;

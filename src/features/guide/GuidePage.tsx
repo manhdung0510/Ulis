@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { BookMarked, Compass, Sparkles } from 'lucide-react';
 import { buttonClasses } from '@/components/ui/buttonStyles';
 import { Card } from '@/components/ui/Card';
+import { ArrowRightIcon } from '@/components/ui/Icons';
 import { Tag } from '@/components/ui/Tag';
 import { Illustration } from '@/components/illustration/Illustration';
 import { InkDivider } from '@/components/illustration/InkDivider';
@@ -63,7 +64,7 @@ export default function GuidePage() {
         </div>
         <div className="grid gap-4 md:grid-cols-3">
           {guide.principles.map((item) => (
-            <Card key={item.title} tone="sand" className="space-y-1.5">
+            <Card key={item.title} tone="surface" className="space-y-1.5">
               <h3 className="font-serif text-lg font-semibold text-ink">{item.title}</h3>
               <p className="text-sm leading-relaxed text-muted">{item.detail}</p>
             </Card>
@@ -105,7 +106,7 @@ export default function GuidePage() {
 
       <section className="grid gap-4 md:grid-cols-3">
         {guide.rhythmSteps.map((step) => (
-          <Card key={step.title} tone="sand" className="space-y-2">
+          <Card key={step.title} tone="surface" className="space-y-2">
             <h2 className="font-serif text-lg font-semibold text-ink">{step.title}</h2>
             <p className="text-sm leading-relaxed text-muted">{step.detail}</p>
           </Card>
@@ -162,10 +163,12 @@ export default function GuidePage() {
 
       <div className="flex flex-wrap gap-3">
         <Link to="/check-in" className={buttonClasses('primary')}>
-          {t('home.primaryCta')}
+          <span>{t('home.primaryCta')}</span>
+          <ArrowRightIcon size={16} />
         </Link>
         <Link to="/bai-tap" className={buttonClasses('secondary')}>
-          {t('home.entryExercisesAction')}
+          <span>{t('home.entryExercisesAction')}</span>
+          <ArrowRightIcon size={16} />
         </Link>
       </div>
     </div>

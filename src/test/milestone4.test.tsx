@@ -60,7 +60,11 @@ describe('Milestone 4 — 7-Day Showcase Seed, Full Content Safety Scan & EN Par
     window.location.hash = '#/nhat-ky';
     render(<App />);
 
-    const loadBtn = await screen.findByRole('button', { name: 'Nạp dữ liệu 7 ngày để xem thử' });
+    const loadBtn = await screen.findByRole(
+      'button',
+      { name: 'Nạp dữ liệu 7 ngày để xem thử' },
+      { timeout: 4000 }
+    );
     fireEvent.click(loadBtn);
 
     expect(
@@ -82,6 +86,12 @@ describe('Milestone 4 — 7-Day Showcase Seed, Full Content Safety Scan & EN Par
     expect(screen.getByText(/Giảm 62%/)).toBeInTheDocument();
     expect(screen.getByText(/#1 Đọc ý người khác/)).toBeInTheDocument();
     expect(screen.getByText('Bông hoa 8 cánh Plutchik · Tuần thực hành')).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: 'Biểu đồ cột so sánh mức độ căng thẳng trước và sau bài tập' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: 'Biểu đồ tròn phân bổ các nhóm cảm xúc Plutchik' })
+    ).toBeInTheDocument();
 
     // Switch live to EN (5A)
     fireEvent.click(screen.getByRole('button', { name: /Ngôn ngữ/ }));

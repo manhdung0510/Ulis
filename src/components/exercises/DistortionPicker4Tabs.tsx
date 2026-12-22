@@ -172,6 +172,14 @@ export function DistortionPicker4Tabs({
                   <div className="space-y-1.5 rounded-sm border border-border-subtle bg-surface p-2.5 text-xs">
                     <p className="text-ink">{item.description}</p>
                     <p className="font-medium text-primary">{item.promptQuestion}</p>
+                    {item.tip && (
+                      <p className="text-muted">
+                        <span className="font-semibold text-ink">
+                          {t('exercises.distortionTipLabel')}:{' '}
+                        </span>
+                        {item.tip}
+                      </p>
+                    )}
                     <p className="text-[11px] text-muted">{item.pageRef}</p>
                   </div>
                 )}
@@ -237,6 +245,7 @@ export function DistortionPicker4Tabs({
         open={wizardOpen}
         onClose={() => setWizardOpen(false)}
         onApply={handleApplyWizard}
+        mode={mode}
         lang={lang}
       />
     </div>

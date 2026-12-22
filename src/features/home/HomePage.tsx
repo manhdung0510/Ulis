@@ -2,7 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { BookOpen, ExternalLink, Laptop, Share2, Sparkles } from 'lucide-react';
-import heartGlow from '@/assets/brand/heart-glow.webp';
+import coverBack from '@/assets/brand/cover-back.webp';
+import coverFrontBoy from '@/assets/brand/cover-front-boy.webp';
+import coverFrontGirl from '@/assets/brand/cover-front-girl.webp';
+import notebookFront01 from '@/assets/brand/notebook-front-01.webp';
 import { buttonClasses } from '@/components/ui/buttonStyles';
 import { Card } from '@/components/ui/Card';
 import { ArrowRightIcon, ClockIcon } from '@/components/ui/Icons';
@@ -64,7 +67,7 @@ export default function HomePage() {
               {!todayCheckin && (
                 <Link
                   to="/check-in"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm border border-[#4C7CDC] bg-primary px-6 py-2.5 text-base font-semibold text-white shadow-soft transition-colors hover:bg-primary-hover focus-visible:outline-white"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm border border-white bg-white px-6 py-2.5 text-base font-semibold text-[#111D67] shadow-lifted transition-colors hover:border-[#F7E8B5] hover:bg-[#F7E8B5] focus-visible:outline-white"
                 >
                   <span>{t('home.primaryCta')}</span>
                   <ArrowRightIcon size={17} />
@@ -72,14 +75,14 @@ export default function HomePage() {
               )}
               <Link
                 to="/bai-tap"
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm border border-[#4C7CDC]/80 bg-navy/75 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary-hover focus-visible:outline-white"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm border border-white bg-white px-4 py-2.5 text-sm font-semibold text-[#111D67] shadow-lifted transition-colors hover:border-[#F7E8B5] hover:bg-[#F7E8B5] focus-visible:outline-white"
               >
                 <span>{t('home.entryExercisesAction')}</span>
               </Link>
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent('hoa:replay-splash'))}
-                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-sm border border-[#F7E8B5]/45 bg-navy/60 px-3.5 py-2 text-xs font-medium text-[#F7E8B5] transition-colors hover:bg-primary-hover hover:text-white focus-visible:outline-white"
+                className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-sm border border-white bg-white px-3.5 py-2 text-xs font-semibold text-[#111D67] shadow-lifted transition-colors hover:border-[#F7E8B5] hover:bg-[#F7E8B5] focus-visible:outline-white"
               >
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t('home.replaySplash')}</span>
@@ -88,33 +91,66 @@ export default function HomePage() {
           </div>
 
           <div className="flex justify-center lg:justify-end">
-            <div className="relative flex flex-col items-center rounded-md border border-[#4C7CDC]/50 bg-navy/60 p-5 text-center backdrop-blur-sm">
+            <div className="w-full max-w-[230px] overflow-hidden rounded-md border border-[#4C7CDC]/60 bg-[#111D67] p-2 shadow-lifted sm:max-w-[250px]">
               <img
-                src={heartGlow}
-                alt={t('home.heroHeartAlt')}
-                className="h-36 w-36 rounded-full border border-[#4C7CDC]/60 object-cover shadow-lifted sm:h-44 sm:w-44"
+                src={notebookFront01}
+                alt={t('home.heroNotebookAlt')}
+                className="aspect-[5/7] w-full rounded-sm object-cover object-top"
               />
-              <p className="mt-3 font-serif text-sm font-medium text-white/95">
-                {t('splash.slogan')}
-              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Ecosystem overview paragraph on crisp white surface */}
-      <Card tone="surface" className="space-y-2">
-        <h2 className="font-serif text-xl font-semibold text-ink">{t('home.aboutTitle')}</h2>
-        <p className="text-sm leading-relaxed text-muted sm:text-base">{t('home.aboutBody')}</p>
+      {/* Ecosystem overview + physical notebook artwork spreads near the top of HomePage */}
+      <Card
+        tone="surface"
+        tabIndex={0}
+        className="group/about transition-colors duration-300 hover:border-[#4C7CDC] focus:outline-none focus-visible:border-primary motion-reduce:transition-none"
+      >
+        <div className="grid items-center gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="space-y-2.5">
+            <h2 className="font-serif text-xl font-semibold text-ink">{t('home.aboutTitle')}</h2>
+            <p className="text-sm leading-relaxed text-muted sm:text-base">
+              {t('home.aboutPrefix')}
+              <span className="rounded-sm px-1 -mx-0.5 font-semibold italic text-ink underline decoration-[#4C7CDC]/70 decoration-2 underline-offset-4 transition-all duration-300 group-hover/about:bg-[#F7E8B5] group-hover/about:text-[#111D67] group-hover/about:decoration-[#2344DC] group-focus-within/about:bg-[#F7E8B5] group-focus-within/about:text-[#111D67] hover:bg-[#FFE082] motion-reduce:transition-none">
+                {t('home.aboutHighlight1')}
+              </span>
+              {t('home.aboutMiddle')}
+              <span className="rounded-sm px-1 -mx-0.5 font-semibold italic text-ink underline decoration-[#4C7CDC]/70 decoration-2 underline-offset-4 transition-all duration-300 group-hover/about:bg-[#F7E8B5] group-hover/about:text-[#111D67] group-hover/about:decoration-[#2344DC] group-focus-within/about:bg-[#F7E8B5] group-focus-within/about:text-[#111D67] hover:bg-[#FFE082] motion-reduce:transition-none">
+                {t('home.aboutHighlight2')}
+              </span>
+              {t('home.aboutSuffix')}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2.5">
+            <img
+              src={coverFrontGirl}
+              alt={t('home.ecoNotebookArtAlt1')}
+              className="aspect-[5/7] w-full rounded-sm border border-border-subtle object-cover object-top shadow-soft transition-transform duration-300 group-hover/about:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none"
+            />
+            <img
+              src={coverBack}
+              alt={t('home.ecoNotebookArtAlt2')}
+              className="aspect-[5/7] w-full rounded-sm border border-border-subtle object-cover object-top shadow-soft transition-transform duration-300 group-hover/about:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none"
+            />
+            <img
+              src={coverFrontBoy}
+              alt={t('home.ecoNotebookArtAlt3')}
+              className="aspect-[5/7] w-full rounded-sm border border-border-subtle object-cover object-top shadow-soft transition-transform duration-300 group-hover/about:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none"
+            />
+          </div>
+        </div>
       </Card>
 
       {/* Today's check-in summary if already completed */}
       {todayCheckin && (
         <section aria-label={t('home.todayCheckedInTitle')}>
-          <Card tone="sand" className="space-y-4">
+          <Card tone="surface" className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm border border-border-subtle bg-surface text-primary">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm border border-border-subtle bg-paper text-primary">
                   <EmotionIcon
                     emotion={todayCheckin.emotion}
                     label={t(`emotions.${todayCheckin.emotion}`)}
@@ -140,7 +176,7 @@ export default function HomePage() {
             </div>
 
             {todayCheckin.note && (
-              <p className="rounded-sm border border-border-subtle bg-surface px-3.5 py-2.5 text-sm text-ink">
+              <p className="rounded-sm border border-border-subtle bg-paper px-3.5 py-2.5 text-sm text-ink">
                 {todayCheckin.note}
               </p>
             )}
@@ -156,7 +192,7 @@ export default function HomePage() {
                     return (
                       <div
                         key={exId}
-                        className="flex flex-col justify-between gap-3 rounded-sm border border-border-subtle bg-surface p-4"
+                        className="flex flex-col justify-between gap-3 rounded-sm border border-border-subtle bg-paper p-4"
                       >
                         <div className="space-y-1">
                           <div className="flex items-center justify-between gap-2">
@@ -215,9 +251,9 @@ export default function HomePage() {
             </div>
           </Card>
 
-          <Card tone="sand" className="flex flex-col justify-between gap-4">
+          <Card tone="surface" className="flex flex-col justify-between gap-4">
             <div className="space-y-2.5">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-sm border border-border-subtle bg-surface text-primary">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-sm border border-border-subtle bg-primary-soft text-primary">
                 <Laptop className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="font-serif text-xl font-semibold text-ink">
@@ -226,7 +262,7 @@ export default function HomePage() {
               <p className="text-sm leading-relaxed text-muted">{t('home.ecoWebDesc')}</p>
             </div>
             <div>
-              <Link to="/check-in" className={buttonClasses('primary')}>
+              <Link to="/check-in" className={buttonClasses('secondary')}>
                 <span>{t('home.ecoWebAction')}</span>
                 <ArrowRightIcon size={16} />
               </Link>
@@ -235,7 +271,7 @@ export default function HomePage() {
 
           <Card tone="surface" className="flex flex-col justify-between gap-4">
             <div className="space-y-2.5">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-sm border border-border-subtle bg-primary-soft text-secondary">
+              <div className="inline-flex h-10 w-10 items-center justify-center rounded-sm border border-border-subtle bg-primary-soft text-primary">
                 <Share2 className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="font-serif text-xl font-semibold text-ink">
@@ -248,7 +284,7 @@ export default function HomePage() {
                 href={FANPAGE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={buttonClasses('quiet')}
+                className={buttonClasses('secondary')}
               >
                 <span>{t('home.ecoFanpageAction')}</span>
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -277,14 +313,14 @@ export default function HomePage() {
             </p>
           </div>
           <div>
-            <Link to="/bai-tap" className={buttonClasses('primary')}>
+            <Link to="/bai-tap" className={buttonClasses('secondary')}>
               <span>{t('home.entryExercisesAction')}</span>
               <ArrowRightIcon size={16} />
             </Link>
           </div>
         </Card>
 
-        <Card tone="sand" className="flex flex-col justify-between gap-4">
+        <Card tone="surface" className="flex flex-col justify-between gap-4">
           <div className="space-y-2">
             <h2 className="font-serif text-xl font-semibold text-ink">
               {t('home.entryConsultTitle')}
@@ -311,7 +347,7 @@ export default function HomePage() {
             </p>
           </div>
           <div>
-            <Link to="/nhat-ky" className={buttonClasses('quiet')}>
+            <Link to="/nhat-ky" className={buttonClasses('secondary')}>
               <span>{t('home.entryJournalAction')}</span>
               <ArrowRightIcon size={16} />
             </Link>
@@ -325,7 +361,7 @@ export default function HomePage() {
           <h2 className="font-serif text-2xl font-semibold text-ink">
             {t('home.notebookBlockTitle')}
           </h2>
-          <Link to="/huong-dan" className={buttonClasses('quiet', 'text-primary')}>
+          <Link to="/huong-dan" className={buttonClasses('quiet')}>
             <span>{t('home.notebookBlockLink')}</span>
             <ArrowRightIcon size={15} />
           </Link>

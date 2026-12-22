@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { DemoNotice } from '@/components/ui/DemoNotice';
 import { Dialog } from '@/components/ui/Dialog';
+import { ArrowLeftIcon } from '@/components/ui/Icons';
 import { Stepper } from '@/components/ui/Stepper';
 import { useToast } from '@/components/ui/useToast';
 import { FEATURES } from '@/config/features';
@@ -37,6 +38,53 @@ function isValidExerciseId(id: string | undefined): id is ExerciseId {
   return true;
 }
 
+function resolveExerciseInitialState(exerciseId: ExerciseId): {
+  answers: ExerciseAnswers;
+  pendingDraftStep: number | null;
+  pendingDraftAnswers: ExerciseAnswers | null;
+} {
+  const draft = journalService.getDraft(exerciseId);
+  if (draft && Object.keys(draft.answers).length > 0) {
+    return {
+      answers: {},
+      pendingDraftStep: draft.currentStepIndex,
+      pendingDraftAnswers: draft.answers,
+    };
+  }
+
+  // Auto-fill from today's Check-in trigger / note / Plutchik emotion
+  const prefill = moodService.getPrefillForExercise();
+  if (!prefill) {
+    return {
+      answers: {},
+      pendingDraftStep: null,
+      pendingDraftAnswers: null,
+    };
+  }
+
+  const prefillText = [prefill.trigger, prefill.note].filter(Boolean).join(' — ');
+  const initial: ExerciseAnswers = {};
+  if (prefillText) {
+    if (exerciseId === 'thought-record') initial.situation = prefillText;
+    if (exerciseId === 'emotion-awareness') initial.relatedContext = prefillText;
+    if (exerciseId === 'distortion-spotter' || exerciseId === 'thought-reframing') {
+      initial.initialThought = prefillText;
+    }
+  }
+  if (exerciseId === 'thought-record') {
+    initial.emotionBefore = {
+      emotion: prefill.emotion,
+      intensity: prefill.intensity,
+      plutchik: prefill.plutchik,
+    };
+  }
+  return {
+    answers: initial,
+    pendingDraftStep: null,
+    pendingDraftAnswers: null,
+  };
+}
+
 export default function ExerciseRunnerPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -60,48 +108,32 @@ export default function ExerciseRunnerPage() {
   );
   const meta = (lang === 'en' ? exercisesMetaEn : exercisesMetaVi).items[exerciseId];
 
+  const mountedExerciseRef = useRef<ExerciseId>(exerciseId);
   const [stepIndex, setStepIndex] = useState(0);
-  const [answers, setAnswers] = useState<ExerciseAnswers>({});
+  const [answers, setAnswers] = useState<ExerciseAnswers>(
+    () => resolveExerciseInitialState(exerciseId).answers
+  );
   const [stepError, setStepError] = useState('');
   const [isReviewing, setIsReviewing] = useState(false);
   const [savedToJournal, setSavedToJournal] = useState(false);
   const [saving, setSaving] = useState(false);
   const [exitDialogOpen, setExitDialogOpen] = useState(false);
-  const [pendingDraftStep, setPendingDraftStep] = useState<number | null>(null);
-  const [pendingDraftAnswers, setPendingDraftAnswers] = useState<ExerciseAnswers | null>(null);
+  const [pendingDraftStep, setPendingDraftStep] = useState<number | null>(
+    () => resolveExerciseInitialState(exerciseId).pendingDraftStep
+  );
+  const [pendingDraftAnswers, setPendingDraftAnswers] = useState<ExerciseAnswers | null>(
+    () => resolveExerciseInitialState(exerciseId).pendingDraftAnswers
+  );
 
   useEffect(() => {
-    const draft = journalService.getDraft(exerciseId);
-    if (draft && Object.keys(draft.answers).length > 0) {
-      setPendingDraftStep(draft.currentStepIndex);
-      setPendingDraftAnswers(draft.answers);
-      setAnswers({});
-    } else {
-      setPendingDraftStep(null);
-      setPendingDraftAnswers(null);
-
-      // Auto-fill from today's Check-in trigger / note / Plutchik emotion
-      const prefill = moodService.getPrefillForExercise();
-      if (prefill) {
-        const prefillText = [prefill.trigger, prefill.note].filter(Boolean).join(' — ');
-        const initial: ExerciseAnswers = {};
-        if (prefillText) {
-          if (exerciseId === 'thought-record') initial.situation = prefillText;
-          if (exerciseId === 'emotion-awareness') initial.relatedContext = prefillText;
-          if (exerciseId === 'distortion-spotter') initial.initialThought = prefillText;
-        }
-        if (exerciseId === 'thought-record') {
-          initial.emotionBefore = {
-            emotion: prefill.emotion,
-            intensity: prefill.intensity,
-            plutchik: prefill.plutchik,
-          };
-        }
-        setAnswers(initial);
-      } else {
-        setAnswers({});
-      }
+    if (mountedExerciseRef.current === exerciseId) {
+      return;
     }
+    mountedExerciseRef.current = exerciseId;
+    const nextState = resolveExerciseInitialState(exerciseId);
+    setPendingDraftStep(nextState.pendingDraftStep);
+    setPendingDraftAnswers(nextState.pendingDraftAnswers);
+    setAnswers(nextState.answers);
     setStepIndex(0);
     setStepError('');
     setIsReviewing(false);
@@ -162,6 +194,17 @@ export default function ExerciseRunnerPage() {
       }
     }
 
+    if (currentStep.type === 'emotion' && answers.emotionOtherMode === 'other') {
+      const otherText =
+        typeof answers.otherEmotionText === 'string' ? answers.otherEmotionText.trim() : '';
+      const drawData =
+        typeof answers.emotionDrawingData === 'string' ? answers.emotionDrawingData.trim() : '';
+      if (!otherText && !drawData) {
+        setStepError(t('exercises.requiredChoiceError'));
+        return false;
+      }
+    }
+
     if (currentStep.requiredChoice) {
       if (
         currentStep.type === 'choice-single' ||
@@ -200,7 +243,11 @@ export default function ExerciseRunnerPage() {
     if (!validateCurrentStep()) return;
 
     let nextAnswers = answers;
-    if (currentStep?.type === 'emotion' && !nextAnswers[currentStep.answerKey]) {
+    if (
+      currentStep?.type === 'emotion' &&
+      nextAnswers.emotionOtherMode !== 'other' &&
+      !nextAnswers[currentStep.answerKey]
+    ) {
       nextAnswers = {
         ...nextAnswers,
         [currentStep.answerKey]: {
@@ -276,8 +323,9 @@ export default function ExerciseRunnerPage() {
   return (
     <div className="space-y-6">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <Button variant="quiet" onClick={handleAttemptExit} className="!px-2">
-          ← {t('exercises.backToList')}
+        <Button variant="quiet" onClick={handleAttemptExit} className="!px-3">
+          <ArrowLeftIcon size={16} />
+          <span>{t('exercises.backToList')}</span>
         </Button>
         <span className="text-xs text-muted">
           {t('common.minutesShort', { minutes: meta.estimatedMinutes })}
@@ -334,8 +382,9 @@ export default function ExerciseRunnerPage() {
       ) : (
         <div className="space-y-4">
           <div className="no-print">
-            <Button variant="quiet" onClick={handleBack} className="!px-2">
-              ← {t('common.back')}
+            <Button variant="quiet" onClick={handleBack} className="!px-3">
+              <ArrowLeftIcon size={16} />
+              <span>{t('common.back')}</span>
             </Button>
           </div>
           <ExerciseSummaryView

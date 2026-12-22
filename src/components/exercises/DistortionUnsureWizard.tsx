@@ -65,6 +65,7 @@ export interface DistortionUnsureWizardProps {
   open: boolean;
   onClose: () => void;
   onApply: (distortionIds: string[]) => void;
+  mode?: 'single' | 'multi';
   lang: AppLanguage;
 }
 
@@ -72,6 +73,7 @@ export function DistortionUnsureWizard({
   open,
   onClose,
   onApply,
+  mode = 'multi',
   lang,
 }: DistortionUnsureWizardProps) {
   const { t } = useTranslation();
@@ -212,17 +214,36 @@ export function DistortionUnsureWizard({
               const found = distortions.find((d) => d.id === id);
               if (!found) return null;
               return (
-                <Card key={id} tone="paper" className="space-y-1 !p-3.5">
-                  <p className="font-serif text-base font-semibold text-ink">{found.name}</p>
-                  <p className="text-xs italic text-muted">{found.example}</p>
+                <Card key={id} tone="paper" className="space-y-2 !p-3.5">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="font-serif text-base font-semibold text-ink">{found.name}</p>
+                      <p className="text-xs leading-relaxed text-ink">{found.description}</p>
+                      <p className="text-xs italic text-muted">{found.example}</p>
+                    </div>
+                    {mode === 'single' && (
+                      <Button
+                        variant="secondary"
+                        onClick={() => {
+                          onApply([found.id]);
+                          handleClose();
+                        }}
+                        className="shrink-0"
+                      >
+                        {t('exercises.choosePatternBtn')}
+                      </Button>
+                    )}
+                  </div>
                 </Card>
               );
             })}
           </div>
 
-          <Button variant="primary" onClick={handleConfirmApply} className="w-full">
-            {t('exercises.wizardApplyButton')}
-          </Button>
+          {mode === 'multi' && (
+            <Button variant="primary" onClick={handleConfirmApply} className="w-full">
+              {t('exercises.wizardApplyButton')}
+            </Button>
+          )}
         </div>
       )}
     </Dialog>

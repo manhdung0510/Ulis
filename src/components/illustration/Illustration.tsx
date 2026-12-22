@@ -4,9 +4,11 @@ import coverFrontBoy from '@/assets/brand/cover-front-boy.webp';
 import coverFrontGirl from '@/assets/brand/cover-front-girl.webp';
 import heartGlow from '@/assets/brand/heart-glow.webp';
 import hoaCover from '@/assets/brand/hoa-cover.webp';
+import notebookFront01 from '@/assets/brand/notebook-front-01.webp';
 
 export type IllustrationName =
   | 'notebook-desk'
+  | 'notebook-front-01'
   | 'checkin-calm'
   | 'writing-steps'
   | 'consult-corner'
@@ -23,6 +25,7 @@ export interface IllustrationProps {
 
 const ILLUSTRATION_SOURCES: Partial<Record<IllustrationName, string>> = {
   'notebook-desk': hoaCover,
+  'notebook-front-01': notebookFront01,
   'checkin-calm': heartGlow,
   'writing-steps': coverFrontGirl,
   'consult-corner': coverFrontBoy,

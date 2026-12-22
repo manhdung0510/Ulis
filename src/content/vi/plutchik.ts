@@ -8,6 +8,7 @@ import type {
 export interface PlutchikLevelDetail {
   level: PlutchikLevel;
   label: string;
+  aliasLabel?: string;
   intensityTitle: string;
   bodyCue: string;
 }
@@ -22,6 +23,7 @@ export interface PlutchikBranchInfo {
 export interface PlutchikDyadInfo {
   id: PlutchikDyadId;
   name: string;
+  fullLabel?: string;
   pairLabel: string;
   description: string;
 }
@@ -44,6 +46,7 @@ export const plutchikContentVi: PlutchikContent = {
         1: {
           level: 1,
           label: 'Thư thái',
+          aliasLabel: 'Bình yên',
           intensityTitle: 'Nhẹ · Thư thái',
           bodyCue: 'Cảm giác nhẹ nhõm, thoải mái, cơ thể thả lỏng, nhịp thở ổn định, tâm trí dịu lại.',
         },
@@ -51,13 +54,13 @@ export const plutchikContentVi: PlutchikContent = {
           level: 2,
           label: 'Vui vẻ',
           intensityTitle: 'Vừa · Vui vẻ',
-          bodyCue: 'Tâm trạng tích cực, phấn chấn, dễ mỉm cười, nói chuyện cởi mở và muốn chia sẻ.',
+          bodyCue: 'Tâm trạng tích cực, phấn chấn, thường xuyên mỉm cười, nói chuyện cởi mở, muốn chia sẻ với mọi người.',
         },
         3: {
           level: 3,
           label: 'Ngất ngây',
           intensityTitle: 'Mạnh · Ngất ngây',
-          bodyCue: 'Cảm giác lâng lâng, tim đập nhanh vì hào hứng, phấn khích tột độ hoặc xúc động.',
+          bodyCue: 'Cảm giác lâng lâng, tim đập nhanh, phấn khích tột độ, reo lên, cười lớn hoặc xúc động đến rơi nước mắt.',
         },
       },
     },
@@ -70,19 +73,19 @@ export const plutchikContentVi: PlutchikContent = {
           level: 1,
           label: 'Chấp nhận',
           intensityTitle: 'Nhẹ · Chấp nhận',
-          bodyCue: 'Cởi mở, không đề phòng, sẵn sàng lắng nghe và để mọi thứ diễn ra tự nhiên.',
+          bodyCue: 'Cởi mở, không đề phòng, sẵn sàng lắng nghe, để đối phương được là chính họ mà không phán xét.',
         },
         2: {
           level: 2,
           label: 'Tin tưởng',
           intensityTitle: 'Vừa · Tin tưởng',
-          bodyCue: 'Cảm thấy an tâm khi ở bên cạnh, sẵn sàng chia sẻ và dựa vào sự nâng đỡ.',
+          bodyCue: 'Cảm thấy an tâm khi ở bên cạnh, sẵn sàng chia sẻ chuyện riêng tư và dựa vào sự giúp đỡ của người khác.',
         },
         3: {
           level: 3,
           label: 'Ngưỡng mộ',
           intensityTitle: 'Mạnh · Ngưỡng mộ',
-          bodyCue: 'Kính trọng, khâm phục và cảm thấy được truyền cảm hứng mạnh mẽ.',
+          bodyCue: 'Kính trọng, khâm phục, cảm thấy được truyền cảm hứng mạnh mẽ và muốn học hỏi, noi theo.',
         },
       },
     },
@@ -94,20 +97,21 @@ export const plutchikContentVi: PlutchikContent = {
         1: {
           level: 1,
           label: 'E sợ',
+          aliasLabel: 'Lo âu',
           intensityTitle: 'Nhẹ · E sợ',
-          bodyCue: 'Dè chừng, lo ngại, ngập ngừng trước khi hành động, có thể hơi thắt nhẹ vùng bụng.',
+          bodyCue: 'Dè chừng, lo ngại, thiếu tự tin, ngập ngừng trước hành động, có thể hơi thắt nhẹ vùng bụng.',
         },
         2: {
           level: 2,
           label: 'Sợ hãi',
           intensityTitle: 'Vừa · Sợ hãi',
-          bodyCue: 'Bất an, lo lắng, bồn chồn, ra mồ hôi tay, tim đập nhanh và khó tập trung.',
+          bodyCue: 'Bất an, lo lắng, bồn chồn, đổ mồ hôi tay/trán, tim đập nhanh, khó tập trung vào việc hiện tại.',
         },
         3: {
           level: 3,
           label: 'Khiếp đảm',
           intensityTitle: 'Mạnh · Khiếp đảm',
-          bodyCue: 'Tim đập dồn dập, cơ thể căng cứng, thở gấp, đầu óc trống rỗng và muốn né tránh ngay.',
+          bodyCue: 'Tim đập nhanh dữ dội, cơ thể căng cứng, run rẩy, thở gấp, đầu óc trống rỗng, muốn trốn chạy ngay lập tức.',
         },
       },
     },
@@ -120,19 +124,19 @@ export const plutchikContentVi: PlutchikContent = {
           level: 1,
           label: 'Bị lôi cuốn',
           intensityTitle: 'Nhẹ · Bị lôi cuốn',
-          bodyCue: 'Bị thu hút sự chú ý, tò mò và để tâm nhiều hơn vào điều vừa diễn ra.',
+          bodyCue: 'Bị thu hút ánh nhìn, tò mò, chú ý nhiều hơn vào đối tượng/sự việc đang diễn ra.',
         },
         2: {
           level: 2,
           label: 'Bất ngờ',
           intensityTitle: 'Vừa · Bất ngờ',
-          bodyCue: 'Ngạc nhiên, mở to mắt, muốn đặt câu hỏi hoặc tìm hiểu thêm ngay lập tức.',
+          bodyCue: 'Ngạc nhiên, mắt mở to, nảy sinh mong muốn đặt câu hỏi hoặc tìm hiểu thêm ngay lập tức.',
         },
         3: {
           level: 3,
           label: 'Kinh ngạc',
           intensityTitle: 'Mạnh · Kinh ngạc',
-          bodyCue: 'Sững sờ trong giây lát, phản ứng chậm lại và tạm thời chưa thốt nên lời.',
+          bodyCue: 'Sững sờ, mắt mở to, há miệng, phản ứng chậm lại và tạm thời không nói nên lời.',
         },
       },
     },
@@ -145,19 +149,19 @@ export const plutchikContentVi: PlutchikContent = {
           level: 1,
           label: 'Trầm ngâm',
           intensityTitle: 'Nhẹ · Trầm ngâm',
-          bodyCue: 'Suy tư, lặng lẽ, có nhiều dòng suy nghĩ nội tâm cần khoảng trống riêng.',
+          bodyCue: 'Nhìn xa xăm, suy tư, lặng lẽ, có nhiều dòng suy nghĩ nội tâm cần khoảng trống riêng.',
         },
         2: {
           level: 2,
           label: 'Buồn bã',
           intensityTitle: 'Vừa · Buồn bã',
-          bodyCue: 'Hụt hẫng, ít nói hơn thường ngày, muốn ở một mình hoặc cần được an ủi nhẹ nhàng.',
+          bodyCue: 'Tâm trạng không vui, hụt hẫng, ít nói hơn thường ngày, muốn ở một mình hoặc muốn được ai đó an ủi.',
         },
         3: {
           level: 3,
           label: 'Đau khổ',
           intensityTitle: 'Mạnh · Đau khổ',
-          bodyCue: 'Nỗi buồn sâu sắc, dễ nghẹn ngào, thu mình và khó tập trung vào việc xung quanh.',
+          bodyCue: 'Nỗi buồn sâu sắc (mất mát, tổn thương...), khóc nghẹn ngào, thu mình hoàn toàn, mất tập trung, rối loạn giấc ngủ/ăn uống.',
         },
       },
     },
@@ -170,19 +174,19 @@ export const plutchikContentVi: PlutchikContent = {
           level: 1,
           label: 'Chán nản',
           intensityTitle: 'Nhẹ · Chán nản',
-          bodyCue: 'Uể oải, giảm hứng thú, hay thở dài và thiếu động lực bắt đầu công việc.',
+          bodyCue: 'Uể oải, mất hứng thú, dễ thở dài, không có động lực để bắt đầu công việc hay giao tiếp.',
         },
         2: {
           level: 2,
           label: 'Chán ghét',
           intensityTitle: 'Vừa · Chán ghét',
-          bodyCue: 'Cau mày, không có thiện cảm và muốn giữ khoảng cách rõ rệt.',
+          bodyCue: 'Cau mày, không có thiện cảm, muốn giữ khoảng cách hoặc có tâm lý phản đối rõ rệt.',
         },
         3: {
           level: 3,
           label: 'Ghê tởm',
           intensityTitle: 'Mạnh · Ghê tởm',
-          bodyCue: 'Khó chịu dội ngược, rùng mình và muốn lập tức né xa nguồn gây khó chịu.',
+          bodyCue: 'Khó chịu dội ngược, buồn nôn, rùng mình, nhăn mặt và lập tức muốn né tránh/tránh xa nguồn kích thích.',
         },
       },
     },
@@ -195,19 +199,19 @@ export const plutchikContentVi: PlutchikContent = {
           level: 1,
           label: 'Bực bội',
           intensityTitle: 'Nhẹ · Bực bội',
-          bodyCue: 'Cáu kỉnh, khó chịu, cau mày nhẹ và dễ mất kiên nhẫn với các chi tiết nhỏ.',
+          bodyCue: 'Cáu kỉnh, khó chịu, cau mày nhẹ, dễ thở dài, mất kiên nhẫn với những chi tiết nhỏ.',
         },
         2: {
           level: 2,
           label: 'Giận dữ',
           intensityTitle: 'Vừa · Giận dữ',
-          bodyCue: 'Nóng mặt, bất bình, giọng điệu căng thẳng và dễ phản ứng gắt hơn thường ngày.',
+          bodyCue: 'Nóng mặt, bất bình, cau mày sâu, nói to hoặc nhanh, giọng điệu căng thẳng và gắt gỏng.',
         },
         3: {
           level: 3,
           label: 'Thịnh nộ',
           intensityTitle: 'Mạnh · Thịnh nộ',
-          bodyCue: 'Cơ thể căng cứng, siết chặt hàm hoặc nắm tay, khó kiềm chế lời nói lúc tức thì.',
+          bodyCue: 'Khó kiểm soát lời nói và hành động, quát tháo, cơ thể căng cứng, siết chặt hàm hoặc nắm chặt tay.',
         },
       },
     },
@@ -220,19 +224,19 @@ export const plutchikContentVi: PlutchikContent = {
           level: 1,
           label: 'Hứng thú',
           intensityTitle: 'Nhẹ · Hứng thú',
-          bodyCue: 'Tò mò, quan tâm, chủ động đặt câu hỏi và muốn khám phá thêm thông tin.',
+          bodyCue: 'Tò mò, quan tâm, muốn tìm hiểu sâu hơn, chủ động đặt câu hỏi và khám phá thông tin.',
         },
         2: {
           level: 2,
           label: 'Mong đợi',
           intensityTitle: 'Vừa · Mong đợi',
-          bodyCue: 'Háo hức, hồi hộp nhẹ, liên tục nghĩ đến kế hoạch hoặc kết quả phía trước.',
+          bodyCue: 'Háo hức, kỳ vọng, hồi hộp nhẹ, thường liên tục suy nghĩ, lên kế hoạch hoặc tưởng tượng về kết quả tốt đẹp.',
         },
         3: {
           level: 3,
           label: 'Cảnh giác',
           intensityTitle: 'Mạnh · Cảnh giác',
-          bodyCue: 'Tập trung cao độ, quan sát kỹ rủi ro xung quanh và khó thư giãn hoàn toàn.',
+          bodyCue: 'Tập trung cao độ, quan sát kỹ xung quanh, chủ động dự đoán rủi ro và chuẩn bị phương án, khó thư giãn hoàn toàn.',
         },
       },
     },
@@ -247,18 +251,21 @@ export const plutchikContentVi: PlutchikContent = {
     love: {
       id: 'love',
       name: 'Yêu mến',
+      fullLabel: 'Yêu thương / Yêu mến',
       pairLabel: 'Vui vẻ + Tin tưởng',
       description: 'Sự ấm áp, trân trọng và an tâm khi kết nối với người khác hoặc chính mình.',
     },
     submission: {
       id: 'submission',
       name: 'Quy phục',
+      fullLabel: 'Quy phục / E ấp',
       pairLabel: 'Tin tưởng + Sợ hãi',
       description: 'Vừa muốn tin theo/làm vừa lòng, vừa e ngại sai sót hoặc sợ mất an toàn.',
     },
     awe: {
       id: 'awe',
       name: 'Kính sợ',
+      fullLabel: 'Kính sợ / Hoảng ngợp',
       pairLabel: 'Sợ hãi + Bất ngờ',
       description: 'Choáng ngợp trước một điều quá lớn hoặc thay đổi bất ngờ khiến bạn thấy nhỏ bé.',
     },
@@ -283,6 +290,7 @@ export const plutchikContentVi: PlutchikContent = {
     aggressiveness: {
       id: 'aggressiveness',
       name: 'Hiếu thắng',
+      fullLabel: 'Quyết liệt / Hiếu thắng',
       pairLabel: 'Giận dữ + Mong đợi',
       description: 'Trạng thái căng mình muốn lao vào đối đầu hoặc quyết liệt chứng tỏ ngay lập tức.',
     },

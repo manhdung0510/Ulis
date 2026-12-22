@@ -25,19 +25,27 @@ export function Dialog({
 }: DialogProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
   const { t } = useTranslation();
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
 
     previousFocusRef.current = document.activeElement as HTMLElement | null;
     const panel = panelRef.current;
+    const body = bodyRef.current;
 
     const focusTimer = window.setTimeout(() => {
       if (!panel) return;
-      const focusables = panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
-      const first = focusables[0];
+      // Prefer focusing the first interactive control in the dialog body rather than the top-right close button.
+      const bodyTarget = body?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+      const first = bodyTarget ?? panel.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
       if (first) {
         first.focus();
       } else {
@@ -46,9 +54,9 @@ export function Dialog({
     }, 10);
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && closeable && onClose) {
+      if (event.key === 'Escape' && closeable && onCloseRef.current) {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -82,7 +90,7 @@ export function Dialog({
       document.body.style.overflow = originalOverflow;
       previousFocusRef.current?.focus();
     };
-  }, [open, closeable, onClose]);
+  }, [open, closeable]);
 
   if (!open) {
     return null;
@@ -93,8 +101,8 @@ export function Dialog({
       className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
       role="presentation"
       onClick={(e) => {
-        if (closeable && onClose && e.target === e.currentTarget) {
-          onClose();
+        if (closeable && onCloseRef.current && e.target === e.currentTarget) {
+          onCloseRef.current();
         }
       }}
     >
@@ -113,7 +121,7 @@ export function Dialog({
           {closeable && onClose && (
             <Button
               variant="quiet"
-              onClick={onClose}
+              onClick={() => onCloseRef.current?.()}
               aria-label={t('common.close')}
               title={t('common.close')}
               className="!min-w-[44px] !px-2.5 !py-2 text-ink hover:bg-sand"
@@ -123,7 +131,9 @@ export function Dialog({
           )}
         </div>
 
-        <div className="space-y-3 text-sm leading-relaxed text-ink">{children}</div>
+        <div ref={bodyRef} className="space-y-3 text-sm leading-relaxed text-ink">
+          {children}
+        </div>
 
         {footer && <div className="mt-6 flex flex-wrap justify-end gap-2.5">{footer}</div>}
       </div>

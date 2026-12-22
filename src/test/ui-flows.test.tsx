@@ -91,39 +91,37 @@ describe('end-to-end UI flows across P0 and P1 pages', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
 
-    // Step 2: Thought + Emotion
+    // Step 2: Thought + Plutchik Emotion
     expect(
       await screen.findByText('2. Cảm xúc & Suy nghĩ xuất hiện trong bạn lúc đó là gì?')
     ).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText(/Điều thoáng qua trong đầu mình/), {
+    fireEvent.change(screen.getByLabelText(/Suy nghĩ tự động đang chạy trong đầu/), {
       target: { value: 'Mình chắc chắn sẽ quên hết từ vựng và làm hỏng bài nói.' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
 
     // Step 3: Distortions (4 tabs)
     expect(
-      await screen.findByText('3. Suy nghĩ trên có mang nét sai lệch nhận thức nào không?')
+      await screen.findByText('3. Suy nghĩ trên có thuộc loại sai lệch nhận thức nào không?')
     ).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', { name: /Tuyệt đối & Bẫy cảm xúc/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Tuyệt đối hóa & Bẫy cảm xúc/ }));
     const selectPatternButtons = screen.getAllByRole('button', { name: 'Chọn kiểu này' });
     fireEvent.click(selectPatternButtons[selectPatternButtons.length - 1]!);
     fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
 
-    // Step 4: Evidence
-    expect(await screen.findByText('4. Kiểm chứng bằng chứng thực tế')).toBeInTheDocument();
+    // Step 4: Tailored Reframing
+    expect(await screen.findByText('4. Tìm góc nhìn thực tế & dịu dàng hơn')).toBeInTheDocument();
     fireEvent.change(
-      screen.getByLabelText(/Điều gì cho thấy suy nghĩ đó chưa hẳn là toàn bộ sự thật/),
-      { target: { value: 'Mình đã tập dượt hai lần với bạn cùng nhóm và có thẻ từ khóa.' } }
+      screen.getByLabelText(/Câu tái cấu trúc hoàn chỉnh/),
+      { target: { value: 'Có thể mình hơi run lúc mở đầu, nhưng mình vẫn truyền đạt được ý chính.' } }
     );
     fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
 
-    // Step 5: Balanced thought + Tone Shift
+    // Step 5: Re-evaluate + Visual & Tone Shift
     expect(
-      await screen.findByText('5. Viết lại suy nghĩ cân bằng & Cảm nhận sự thay đổi')
+      await screen.findByText('5. Nhìn lại & Cảm nhận sự thay đổi trong bạn')
     ).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText(/Suy nghĩ cân bằng hơn/), {
-      target: { value: 'Có thể mình hơi run lúc mở đầu, nhưng mình vẫn truyền đạt được ý chính.' },
-    });
+    fireEvent.click(screen.getByRole('button', { name: /Nấc 1 — Dịu nhẹ/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
 
     // Summary screen
@@ -183,12 +181,18 @@ describe('end-to-end UI flows across P0 and P1 pages', () => {
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Tất cả chủ đề' }));
 
-    // Ask question flow
+    // Ask question flow — verify typing never steals focus to the close button
     fireEvent.click(await screen.findByRole('button', { name: 'Đặt câu hỏi' }));
     expect(await screen.findByText('Đặt câu hỏi tham vấn')).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText(/Tiêu đề ngắn gọn/), {
+    const titleInput = screen.getByLabelText(/Tiêu đề ngắn gọn/);
+    titleInput.focus();
+    fireEvent.change(titleInput, { target: { value: 'Á' } });
+    await new Promise((r) => window.setTimeout(r, 25));
+    expect(document.activeElement).toBe(titleInput);
+    fireEvent.change(titleInput, {
       target: { value: 'Áp lực trước kỳ thi nói' },
     });
+    expect(document.activeElement).toBe(titleInput);
     fireEvent.change(screen.getByLabelText(/Điều bạn muốn chia sẻ/), {
       target: { value: 'Mình hơi lo lắng mỗi khi phải trả lời vấn đáp trước giảng viên.' },
     });
@@ -217,10 +221,16 @@ describe('end-to-end UI flows across P0 and P1 pages', () => {
     fireEvent.click(availableBtn);
     fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục' }));
 
-    // Step 4: form + demo acknowledgement
-    fireEvent.change(screen.getByLabelText(/Tên hoặc biệt danh của bạn/), {
+    // Step 4: form + demo acknowledgement — verify typing name never steals focus to close button
+    const nameInput = screen.getByLabelText(/Tên hoặc biệt danh của bạn/);
+    nameInput.focus();
+    fireEvent.change(nameInput, { target: { value: 'T' } });
+    await new Promise((r) => window.setTimeout(r, 25));
+    expect(document.activeElement).toBe(nameInput);
+    fireEvent.change(nameInput, {
       target: { value: 'Thảo Vy' },
     });
+    expect(document.activeElement).toBe(nameInput);
     fireEvent.change(screen.getByLabelText(/Email \/ Zalo \/ SĐT/), {
       target: { value: 'thaovy@example.com' },
     });

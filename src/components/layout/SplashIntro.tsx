@@ -189,7 +189,7 @@ export function SplashIntro() {
         <button
           type="button"
           onClick={dismiss}
-          className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-sm border border-[#4C7CDC]/60 bg-navy/75 px-3.5 text-xs font-semibold uppercase tracking-wider text-[#E8EEFA] transition-colors hover:bg-primary-hover focus-visible:outline-white"
+          className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-sm border border-white bg-white px-3.5 text-xs font-semibold uppercase tracking-wider text-[#111D67] shadow-lifted transition-colors hover:border-[#F7E8B5] hover:bg-[#F7E8B5] focus-visible:outline-white"
         >
           <span>{t('splash.skip')}</span>
           <X className="h-4 w-4" aria-hidden="true" />
@@ -275,7 +275,7 @@ export function SplashIntro() {
           <button
             type="button"
             onClick={dismiss}
-            className="mt-1 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full border border-[#F7E8B5]/70 bg-navy/70 px-7 py-2.5 text-sm font-semibold tracking-wide text-[#F7E8B5] shadow-lifted transition-colors hover:bg-primary-hover hover:text-white focus-visible:outline-white"
+            className="mt-1 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full border border-white bg-white px-7 py-2.5 text-sm font-semibold tracking-wide text-[#111D67] shadow-lifted transition-colors hover:border-[#F7E8B5] hover:bg-[#F7E8B5] focus-visible:outline-white"
           >
             <span>{t('splash.exploreCta')}</span>
             <ArrowDown className="h-4 w-4" aria-hidden="true" />

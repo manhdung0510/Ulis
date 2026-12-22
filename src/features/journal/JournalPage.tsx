@@ -243,6 +243,7 @@ export default function JournalPage() {
                         svgId={`artwork-svg-${art.id}`}
                         templateId={art.templateId}
                         regionColors={art.regionColors}
+                        brushStrokes={art.brushStrokes}
                         customSliceLabel={art.customLabels?.['slice-5']}
                         readOnly
                         className="mx-auto max-h-48"
@@ -266,7 +267,7 @@ export default function JournalPage() {
                     <Button
                       variant="quiet"
                       onClick={() => void handleDeleteArtwork(art.id)}
-                      className="!px-3 text-xs text-primary"
+                      className="!px-3 text-xs"
                     >
                       <TrashIcon size={15} />
                       <span>{t('common.delete')}</span>
@@ -360,7 +361,7 @@ export default function JournalPage() {
                       <Button
                         variant="quiet"
                         onClick={() => setItemToDelete(item)}
-                        className="!px-3 text-xs text-primary"
+                        className="!px-3 text-xs"
                       >
                         <TrashIcon size={15} />
                         <span>{t('journal.deleteItem')}</span>
@@ -405,7 +406,7 @@ export default function JournalPage() {
                     <Button
                       variant="quiet"
                       onClick={() => setItemToDelete(item)}
-                      className="!px-3 text-xs text-primary"
+                      className="!px-3 text-xs"
                     >
                       <TrashIcon size={15} />
                       <span>{t('journal.deleteItem')}</span>
@@ -421,26 +422,26 @@ export default function JournalPage() {
       <InkDivider className="no-print" />
 
       <section aria-label={t('journal.dangerZoneTitle')} className="no-print">
-        <Card tone="sand" className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div className="space-y-1">
+        <Card tone="sand" className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+          <div className="min-w-0 flex-1 space-y-1">
             <h2 className="font-serif text-lg font-semibold text-ink">
               {t('journal.dangerZoneTitle')}
             </h2>
             <p className="max-w-xl text-sm text-muted">{t('journal.dangerZoneBody')}</p>
           </div>
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex shrink-0 flex-wrap gap-2.5 sm:flex-nowrap">
             <Button
               variant="quiet"
               onClick={() => void handleLoadShowcaseData()}
-              className="shrink-0"
+              className="shrink-0 whitespace-nowrap !border-border-strong !bg-surface font-semibold shadow-soft hover:!bg-primary-soft"
             >
-              <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
               <span>{t('journal.loadShowcaseButton')}</span>
             </Button>
             <Button
-              variant="secondary"
+              variant="quiet"
               onClick={() => setDeleteAllOpen(true)}
-              className="shrink-0 border-primary/50 text-primary hover:bg-primary-soft"
+              className="shrink-0 whitespace-nowrap !border-border-strong !bg-surface font-semibold shadow-soft hover:!bg-primary-soft"
             >
               {t('journal.deleteAllButton')}
             </Button>

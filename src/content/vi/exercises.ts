@@ -34,7 +34,7 @@ export interface ExercisesContent {
         unsureDescription: string;
         example: string;
       };
-      evidence: {
+      evidence?: {
         title: string;
         instruction: string;
         forLabel: string;
@@ -48,6 +48,11 @@ export interface ExercisesContent {
         instruction: string;
         balancedLabel: string;
         balancedPlaceholder: string;
+        example: string;
+      };
+      afterIntensity: {
+        title: string;
+        instruction: string;
         afterIntensityLabel: string;
         example: string;
       };
@@ -160,52 +165,47 @@ export const exercisesContentVi: ExercisesContent = {
           'Ghi lại ngắn gọn tình huống, thời điểm hoặc sự việc cụ thể vừa xảy ra làm nảy sinh cảm xúc trong bạn.',
         label: 'Tình huống',
         placeholder:
-          'Ví dụ: Sáng thứ Tư, trước giờ thuyết trình môn Kỹ năng nói, mình thấy tim đập nhanh và quên mất ý mở đầu...',
+          'Ví dụ: Sáng nay lúc thầy giáo gọi tên mình lên bảng trả lời câu hỏi...',
         example:
           'Chiều qua khi xem điểm bài kiểm tra giữa kỳ, mình được 6.5 trong khi đặt mục tiêu 8.0. Lúc đó mình đang ngồi ở thư viện một mình.',
       },
       thoughtEmotion: {
         title: '2. Cảm xúc & Suy nghĩ xuất hiện trong bạn lúc đó là gì?',
         instruction:
-          'Dừng lại một chút để gọi tên cảm xúc theo Plutchik (hoặc vẽ nhanh nét cảm xúc) và ghi lại câu suy nghĩ đầu tiên thoáng qua trong đầu.',
-        thoughtLabel: 'Điều thoáng qua trong đầu mình',
+          'Dừng lại một chút để gọi tên cảm xúc và ghi lại suy nghĩ đầu tiên tự động nảy ra trong đầu.',
+        thoughtLabel: 'Suy nghĩ tự động đang chạy trong đầu',
         thoughtPlaceholder: 'Ví dụ: "Mình học kém quá, kiểu này cuối kỳ chắc trượt mất..."',
-        emotionLabel: 'Cảm xúc nổi bật nhất lúc đó',
-        intensityLabel: 'Mức độ cảm xúc ban đầu (1–5)',
+        emotionLabel: 'Check-in Cảm xúc Plutchik (8 nhánh × 3 mức độ)',
+        intensityLabel: 'Mức độ cảm xúc ban đầu',
         example:
           'Suy nghĩ: "Mình học hành chán quá, chẳng tiến bộ nổi." Cảm xúc: Sợ hãi (E sợ / Lo lắng).',
       },
       distortions: {
-        title: '3. Suy nghĩ trên có mang nét sai lệch nhận thức nào không?',
+        title: '3. Suy nghĩ trên có thuộc loại sai lệch nhận thức nào không?',
         instruction:
-          'Xem qua 4 nhóm bẫy tư duy rút gọn dưới đây để chọn một hoặc nhiều kiểu gần nhất. Nếu phân vân, bấm "Mình chưa chắc" để Họa gợi ý giúp bạn.',
+          'Xác định những thói quen suy nghĩ đang vô tình phóng đại sự căng thẳng trong bạn.',
         unsureLabel: 'Mình chưa chắc',
         unsureDescription: 'Mở hướng dẫn 2 bước ngắn để tìm kiểu suy nghĩ gần nhất.',
         example:
           'Với câu "Mình chẳng tiến bộ nổi" chỉ sau một bài kiểm tra, mình có thể đang "Quy chụp / Khái quát hóa quá mức" hoặc "Trắng đen rạch ròi".',
       },
-      evidence: {
-        title: '4. Kiểm chứng bằng chứng thực tế',
-        instruction:
-          'Đặt suy nghĩ ấy lên bàn cân giống một người quan sát công bằng: điều gì ủng hộ nó và điều gì cho thấy bức tranh rộng hơn?',
-        forLabel: 'Điều gì khiến mình tin suy nghĩ đó? (không bắt buộc)',
-        forPlaceholder: 'Ví dụ: Điểm lần này thấp hơn mục tiêu mình đặt ra...',
-        againstLabel: 'Điều gì cho thấy suy nghĩ đó chưa hẳn là toàn bộ sự thật?',
-        againstPlaceholder:
-          'Ví dụ: Hai tuần trước bài nói nhóm mình vẫn làm tốt; môn này mình mới đổi cách học nên cần thêm thời gian...',
-        example:
-          'Ủng hộ: Điểm 6.5 thấp hơn kỳ vọng. Không ủng hộ: Mình vẫn qua môn và phần phát âm của mình được cô khen tiến bộ hơn đầu kỳ.',
-      },
       reframe: {
-        title: '5. Viết lại suy nghĩ cân bằng & Cảm nhận sự thay đổi',
+        title: '4. Tìm góc nhìn thực tế & dịu dàng hơn',
         instruction:
-          'Chọn nhanh một khung gợi ý nếu muốn để viết câu cân bằng hơn, rồi đánh giá lại mức độ căng thẳng và chọn sắc thái cảm xúc mới.',
-        balancedLabel: 'Suy nghĩ cân bằng hơn',
+          'Tháo gỡ bẫy tư duy bằng cách thử đặt 1–3 câu hỏi phản biện nhẹ nhàng để nới rộng góc nhìn.',
+        balancedLabel: 'Câu tái cấu trúc hoàn chỉnh',
         balancedPlaceholder:
           'Ví dụ: "Điểm 6.5 chưa như mình mong muốn, nhưng nó cho mình biết phần nào cần ôn lại chứ không có nghĩa là mình kém."',
-        afterIntensityLabel: 'Mức độ căng thẳng sau khi viết lại (1–5)',
         example:
           '"Kết quả này chưa cao như mình kỳ vọng, nhưng một bài giữa kỳ không quyết định cả quá trình. Mình có thể hỏi lại bạn bè hoặc giảng viên phần mình hay nhầm."',
+      },
+      afterIntensity: {
+        title: '5. Nhìn lại & Cảm nhận sự thay đổi trong bạn',
+        instruction:
+          'Kéo con trượt (hoặc chạm chọn) sang mức độ căng thẳng hiện tại sau khi đã hoàn thành câu phản biện tái cấu trúc ở Bước 4.',
+        afterIntensityLabel: 'Đánh giá lại mức độ căng thẳng',
+        example:
+          'Đôi khi cảm xúc chỉ dịu đi một nấc từ Mạnh xuống Vừa hoặc Dịu nhẹ — khoảng thở ấy vẫn rất đáng trân trọng.',
       },
     },
   },
@@ -367,7 +367,7 @@ export const exercisesContentVi: ExercisesContent = {
     otherOption: {
       id: 'other',
       label: 'Cảm xúc khác / Chưa rõ tên',
-      description: 'Dành cho lúc bạn thấy mơ hồ, hỗn loạn, trống rỗng hoặc muốn vẽ nét thả lỏng thay cho lời nói.',
+      description: 'Dành cho lúc bạn thấy mơ hồ, hỗn loạn, trống rỗng hoặc khó gọi tên thành lời.',
     },
     bodySensations: [
       { id: 'shoulders', label: 'Vai hoặc cổ hơi căng cứng' },

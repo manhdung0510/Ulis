@@ -21,7 +21,7 @@ export const exercisesMetaVi: ExercisesMetaContent = {
       id: 'emotion-awareness',
       area: 'quick',
       title: 'Nhận diện cảm xúc',
-      shortDescription: 'Gọi tên cảm xúc theo 8 nhánh Plutchik 3 cường độ hoặc vẽ nét thả lỏng.',
+      shortDescription: 'Tìm từ gọi tên cảm xúc cụ thể của bạn và lắng nghe tín hiệu cơ thể ngay lúc này.',
       estimatedMinutes: 1,
       notebookReference: 'Tương ứng phần Gọi tên cảm xúc trong sổ tay Họa',
     },

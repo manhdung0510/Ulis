@@ -1,5 +1,9 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { CheckCircle2, Palette } from 'lucide-react';
+import { MosaicTileComposer } from '@/components/home/MosaicTileComposer';
+import { inferMosaicPresetFromSummary } from '@/services/mosaicService';
 import { Button } from '@/components/ui/Button';
 import { buttonClasses } from '@/components/ui/buttonStyles';
 import { Card } from '@/components/ui/Card';
@@ -12,7 +16,16 @@ import { exercisesContentVi } from '@/content/vi/exercises';
 import { exercisesContentEn } from '@/content/en/exercises';
 import { exercisesMetaVi } from '@/content/vi/exercisesMeta';
 import { exercisesMetaEn } from '@/content/en/exercisesMeta';
-import type { AppLanguage, ExerciseAnswers, ExerciseId, ExerciseSummary } from '@/types/domain';
+import { plutchikContentVi } from '@/content/vi/plutchik';
+import { plutchikContentEn } from '@/content/en/plutchik';
+import { formatPlutchikPairLabel } from '@/utils/plutchik';
+import type {
+  AppLanguage,
+  ExerciseAnswers,
+  ExerciseId,
+  ExerciseSummary,
+  PeerColorTile,
+} from '@/types/domain';
 
 export interface ExerciseSummaryViewProps {
   exerciseId: ExerciseId;
@@ -38,10 +51,13 @@ export function ExerciseSummaryView({
   readOnly = false,
 }: ExerciseSummaryViewProps) {
   const { t } = useTranslation();
+  const [mosaicOpen, setMosaicOpen] = useState(false);
+  const [postedMosaicTile, setPostedMosaicTile] = useState<PeerColorTile | null>(null);
   const isEn = lang === 'en';
   const meta = (isEn ? exercisesMetaEn : exercisesMetaVi).items[exerciseId];
   const distortions = isEn ? distortionsEn.items : distortionsVi.items;
   const exercisesContent = isEn ? exercisesContentEn : exercisesContentVi;
+  const plutchikContent = isEn ? plutchikContentEn : plutchikContentVi;
 
   const distortionLabels = (summary.distortionIds ?? []).map((id) => {
     if (id === 'unsure') return t('exercises.unsureOption');
@@ -54,8 +70,8 @@ export function ExerciseSummaryView({
 
   const chosenQuestions = Array.isArray(answers.reframingQuestionIds)
     ? answers.reframingQuestionIds.map(
-        (id) => exercisesContent.thoughtReframing.questions.find((q) => q.id === id)?.label ?? id
-      )
+      (id) => exercisesContent.thoughtReframing.questions.find((q) => q.id === id)?.label ?? id
+    )
     : [];
 
   const emotionGroupLabel = summary.emotionGroup
@@ -126,9 +142,22 @@ export function ExerciseSummaryView({
                   size={20}
                 />
                 <span>
-                  {exerciseId === 'thought-record'
-                    ? `${t(`emotions.${summary.emotionBefore.emotion}`)} · `
-                    : ''}
+                  {summary.emotionBefore.plutchik
+                    ? (() => {
+                        const p = summary.emotionBefore.plutchik;
+                        const levelWord = plutchikContent.branches[p.primaryBranch].levels[p.level].label;
+                        const dyadText = p.dyadId
+                          ? `${plutchikContent.dyads[p.dyadId].name} (${formatPlutchikPairLabel(
+                              plutchikContent.branches,
+                              p,
+                              plutchikContent.dyads[p.dyadId].pairLabel
+                            )})`
+                          : levelWord;
+                        return `${dyadText} · `;
+                      })()
+                    : exerciseId === 'thought-record'
+                      ? `${t(`emotions.${summary.emotionBefore.emotion}`)} · `
+                      : ''}
                   {summary.emotionBefore.intensity}/5
                 </span>
               </span>
@@ -281,6 +310,73 @@ export function ExerciseSummaryView({
           </div>
         )}
       </Card>
+
+      {!readOnly && (
+        <Card tone="sand" className="no-print space-y-4 border-border-strong/30">
+          {postedMosaicTile ? (
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-secondary">
+                <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <h3 className="font-serif text-lg font-semibold text-ink">
+                  {t('exercises.mosaicPostedTitle')}
+                </h3>
+              </div>
+              <div className="flex items-start gap-3 rounded-sm border border-border-subtle bg-surface p-3.5">
+                <span
+                  className="mt-0.5 h-5 w-5 shrink-0 rounded-full border border-ink/20"
+                  style={{ backgroundColor: postedMosaicTile.colorHex }}
+                  aria-hidden="true"
+                />
+                <div className="space-y-0.5">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                    {postedMosaicTile.emotionLabel}
+                  </p>
+                  <p className="text-sm text-ink">“{postedMosaicTile.message}”</p>
+                </div>
+              </div>
+              <div>
+                <Link to="/" className={buttonClasses('secondary')}>
+                  <span>{t('exercises.mosaicViewWallLink')}</span>
+                  <ArrowRightIcon size={16} />
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <h3 className="font-serif text-lg font-semibold text-ink">
+                    {t('exercises.mosaicPromptTitle')}
+                  </h3>
+                  <p className="max-w-2xl text-sm leading-relaxed text-muted">
+                    {t('exercises.mosaicPromptDesc')}
+                  </p>
+                </div>
+                {!mosaicOpen && (
+                  <Button variant="secondary" onClick={() => setMosaicOpen(true)}>
+                    <Palette className="h-4 w-4" aria-hidden="true" />
+                    <span>{t('exercises.mosaicOpenBtn')}</span>
+                  </Button>
+                )}
+              </div>
+
+              {mosaicOpen && (
+                <div className="rounded-sm border border-border-subtle bg-surface p-4">
+                  <MosaicTileComposer
+                    defaultPresetId={inferMosaicPresetFromSummary(summary)}
+                    suggestedNote={summary.balancedThought}
+                    onCreated={(tile) => {
+                      setPostedMosaicTile(tile);
+                      setMosaicOpen(false);
+                    }}
+                    onCancel={() => setMosaicOpen(false)}
+                  />
+                </div>
+              )}
+            </>
+          )}
+        </Card>
+      )}
     </div>
   );
 }

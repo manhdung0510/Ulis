@@ -84,14 +84,86 @@ describe('Milestone 3 — Experience Studio (Coloring 5 templates, Garden, Shred
     expect(screen.getByRole('button', { name: 'Bánh xe 6 lát tự đặt tên' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Gam màu Cảm xúc trong tôi' })).toBeInTheDocument();
 
-    // Tap to fill a petal and save
+    // Tap to fill a petal and independent heart
     fireEvent.click(screen.getByRole('button', { name: 'Outer petal 1' }));
-    expect(screen.getByText('Đã tô 1/17 vùng')).toBeInTheDocument();
+    expect(screen.getByText('Đã tô 1/18 vùng')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Center heart' }));
+    expect(screen.getByText('Đã tô 2/18 vùng')).toBeInTheDocument();
+
+    // Switch to Emotion Face and verify clipped freehand brush mode + 6-row legend
+    fireEvent.click(screen.getByRole('button', { name: 'Gam màu Cảm xúc trong tôi' }));
+    expect(screen.getByRole('button', { name: 'Mảng lớn' })).toBeInTheDocument();
+    expect(screen.getByText('Bảng 6 dòng: Gán tên cảm xúc cho sắc màu bạn tô')).toBeInTheDocument();
+    const faceCanvas = screen.getByRole('img', { name: 'emotion-face' });
+    Object.defineProperty(faceCanvas, 'getBoundingClientRect', {
+      configurable: true,
+      value: () => ({ left: 0, top: 0, width: 360, height: 360, right: 360, bottom: 360 }),
+    });
+
+    const dispatchPointer = (
+      type: 'pointerdown' | 'pointermove' | 'pointerup',
+      clientX: number,
+      clientY: number
+    ) => {
+      fireEvent(
+        faceCanvas,
+        new MouseEvent(type, { bubbles: true, cancelable: true, clientX, clientY })
+      );
+    };
+
+    // Stroke starting in head and dragging to shoulders stays locked to -head
+    dispatchPointer('pointerdown', 160, 140);
+    dispatchPointer('pointermove', 200, 310);
+    dispatchPointer('pointerup', 200, 310);
+    expect(await screen.findByText('Đã tô 1 nét (1 sắc màu)')).toBeInTheDocument();
+    expect(screen.getByText(/nét tô sẽ tự giữ gọn trong vùng đó/)).toBeInTheDocument();
+
+    // Strokes starting inside left & right ears near the ear-face junction stay locked to -ear-left / -ear-right
+    dispatchPointer('pointerdown', 108, 185);
+    dispatchPointer('pointermove', 130, 185);
+    dispatchPointer('pointerup', 130, 185);
+
+    dispatchPointer('pointerdown', 252, 185);
+    dispatchPointer('pointermove', 230, 185);
+    dispatchPointer('pointerup', 230, 185);
+
+    expect(await screen.findByText('Đã tô 3 nét (1 sắc màu)')).toBeInTheDocument();
+    const clipGroups = Array.from(faceCanvas.querySelectorAll('g[clip-path]'));
+    expect(clipGroups[0]?.getAttribute('clip-path')).toMatch(/-head\)$/);
+    expect(clipGroups[1]?.getAttribute('clip-path')).toMatch(/-ear-left\)$/);
+    expect(clipGroups[2]?.getAttribute('clip-path')).toMatch(/-ear-right\)$/);
+
+    // Verify ear clipPaths trace the exact cheek curve instead of poking inside the face
+    const earLeftClipPath = faceCanvas.querySelector('clipPath[id$="-ear-left"] path')?.getAttribute('d');
+    const earRightClipPath = faceCanvas.querySelector('clipPath[id$="-ear-right"] path')?.getAttribute('d');
+    expect(earLeftClipPath).not.toContain('114 168');
+    expect(earRightClipPath).not.toContain('246 168');
+
+    // Clicking on the outer background does NOT record hidden strokes or evict real ones
+    dispatchPointer('pointerdown', 20, 20);
+    dispatchPointer('pointerup', 20, 20);
+    dispatchPointer('pointerdown', 320, 240);
+    dispatchPointer('pointerup', 320, 240);
+    dispatchPointer('pointerdown', 70, 165);
+    dispatchPointer('pointerup', 70, 165);
+    expect(screen.getByText('Đã tô 3 nét (1 sắc màu)')).toBeInTheDocument();
+
+    // Clicking "Quay lại 1 nét" removes the last real painted stroke immediately
+    fireEvent.click(screen.getByRole('button', { name: 'Quay lại 1 nét' }));
+    expect(screen.getByText('Đã tô 2 nét (1 sắc màu)')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bông hoa 8 cánh Plutchik' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Outer petal 1' }));
 
     fireEvent.click(screen.getByRole('button', { name: /Lưu vào Sổ tay Web/ }));
     expect(await screen.findByText(/Đã lưu bức họa vào Nhật ký/)).toBeInTheDocument();
     expect(readStorageState().waterDrops).toBe(1);
-    expect(readStorageState().coloringArtworks).toHaveLength(1);
+    const savedArts = readStorageState().coloringArtworks ?? [];
+    expect(savedArts).toHaveLength(1);
+    expect(savedArts[0]?.title).toMatch(/^Bức Họa Cảm Xúc - \d{2}\/\d{2}\/\d{4} · Bông hoa 8 cánh Plutchik$/);
+    expect(
+      coloringTemplatesVi.palette.find((p) => p.id === 'sadness')?.colorName
+    ).toBe('Xanh dương trầm');
 
     // Header mini sprout badge reflects 1 water drop
     expect(
@@ -113,10 +185,21 @@ describe('Milestone 3 — Experience Studio (Coloring 5 templates, Garden, Shred
     ];
     expect(buildGardenState(0, sampleCheckins).stage).toBe('sprout');
     expect(buildGardenState(3, sampleCheckins).stage).toBe('leafy');
-    const bloom = buildGardenState(7, sampleCheckins);
+    const bloom = buildGardenState(7, sampleCheckins, [
+      {
+        id: 'a-test',
+        templateId: 'sprout-clouds',
+        title: 'Test',
+        regionColors: { bud: '#84A98C', sky: '#5FA8D3' },
+        createdAt: '2026-12-21T09:00:00Z',
+        updatedAt: '2026-12-21T09:00:00Z',
+      },
+    ]);
     expect(bloom.stage).toBe('bloom');
     expect(bloom.petalColors).toHaveLength(8);
     expect(bloom.petalColors[0]).toBe('#F4D35E');
+    expect(bloom.hasPaletteData).toBe(true);
+    expect(bloom.weeklyPalette.length).toBeGreaterThanOrEqual(2);
 
     window.location.hash = '#/trai-nghiem';
     render(<App />);
@@ -212,6 +295,8 @@ describe('Milestone 3 — Experience Studio (Coloring 5 templates, Garden, Shred
     const letter = buildWeeklyInsightLetter(checkins, entries, 4, 'vi');
     expect(letter.exerciseCount).toBe(2);
     expect(letter.waterDrops).toBe(4);
+    expect(letter.dateRangeLabel).toMatch(/^\d{2}\/\d{2} – \d{2}\/\d{2}$/);
+    expect(letter.dominantColorName).toBe('Tím xám');
     expect(letter.favoriteBalancedThought).toBeTruthy();
   });
 

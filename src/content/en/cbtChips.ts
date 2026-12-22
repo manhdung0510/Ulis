@@ -76,19 +76,19 @@ export const cbtChipsEn: CbtChipsContent = {
     {
       id: 'evidence',
       label: 'Evidence Frame',
-      starter: 'Actual facts suggesting this worry is not the whole truth are ',
+      starter: 'Actual facts contradicting this stressful thought are ',
       tone: 'sage',
     },
     {
       id: 'friend',
       label: 'Close Friend Frame',
-      starter: 'If a close ULIS friend faced this, I would gently tell them ',
+      starter: 'If a close ULIS friend faced this, I would gently advise them ',
       tone: 'cobalt',
     },
     {
       id: 'action',
       label: 'Small Step Frame',
-      starter: 'A fair perspective and one small step I can take right now is ',
+      starter: 'An objective view and one small action I can take right now is ',
       tone: 'amber',
     },
   ],
@@ -96,40 +96,104 @@ export const cbtChipsEn: CbtChipsContent = {
     {
       id: 'relief-calm',
       label: 'Relief & Calm',
+      description: 'For the feeling of setting down a heavy load and letting your body relax.',
       emotions: [
-        { id: 'relieved', label: 'Relieved', description: 'Initial knot of tension feels lighter.' },
-        { id: 'relaxed', label: 'Relaxed', description: 'Body easing, breathing steadier.' },
-        { id: 'peaceful', label: 'Peaceful', description: 'Quieter, more settled headspace.' },
-        { id: 'accepting', label: 'Accepting', description: 'Meeting reality with less resistance.' },
+        {
+          id: 'relieved',
+          label: 'Relieved',
+          description: 'Feeling the mental knot untangle and initial panic or worry lift.',
+        },
+        {
+          id: 'relaxed',
+          label: 'Relaxed',
+          description: 'Muscles loosening, breathing steadier, and heart rate settling down.',
+        },
+        {
+          id: 'peaceful',
+          label: 'Peaceful',
+          description: 'No longer restless or hemmed in; a calmer, quieter headspace.',
+        },
+        {
+          id: 'accepting',
+          label: 'Accepting',
+          description: 'Opening up to meet reality as it is without staying on guard.',
+        },
       ],
     },
     {
       id: 'empathy-connection',
       label: 'Compassion & Connection',
+      description: 'For soothing yourself gently instead of staying stuck in self-blame.',
       emotions: [
-        { id: 'self-kindness', label: 'Self-kindness', description: 'Gentler toward my own slips.' },
-        { id: 'reassured', label: 'Reassured / Trusting', description: 'Feeling steadier and supported.' },
-        { id: 'understood', label: 'Understood', description: 'Thoughts feel clearly named.' },
+        {
+          id: 'self-kindness',
+          label: 'Self-kindness',
+          description: 'Gentler toward your own slips and stepping back from harsh labels.',
+        },
+        {
+          id: 'reassured',
+          label: 'Reassured / Trusting',
+          description: 'Feeling safe, supported, and trusting the help available around you.',
+        },
+        {
+          id: 'understood',
+          label: 'Understood',
+          description: 'Less lonely, noticing your thoughts clearly named and heard.',
+        },
       ],
     },
     {
       id: 'hope-energy',
       label: 'Hope & Lift',
+      description: 'For moments when constructive energy starts returning.',
       emotions: [
-        { id: 'hopeful', label: 'Hopeful', description: 'Seeing a gentle way forward.' },
-        { id: 'optimistic', label: 'Optimistic', description: 'Noticing balanced possibilities.' },
-        { id: 'curious', label: 'Curious', description: 'Interested in trying the next step.' },
-        { id: 'uplifted', label: 'Uplifted', description: 'Lighter spirit, easier to smile.' },
+        {
+          id: 'hopeful',
+          label: 'Hopeful',
+          description: 'Seeing light ahead and trusting things can work out step by step.',
+        },
+        {
+          id: 'optimistic',
+          label: 'Optimistic',
+          description: 'Seeing a balanced view and brighter possibilities ahead.',
+        },
+        {
+          id: 'curious',
+          label: 'Curious',
+          description: 'Interested and wanting to explore what comes next.',
+        },
+        {
+          id: 'uplifted',
+          label: 'Uplifted / Joyful',
+          description: 'Feeling lighter, ready to smile or share with friends.',
+        },
       ],
     },
     {
       id: 'steady-proactive',
       label: 'Steady & Proactive',
+      description: 'For regaining agency and readiness to take a concrete step.',
       emotions: [
-        { id: 'steady', label: 'Steady / Confident', description: 'Able to handle this step by step.' },
-        { id: 'ready', label: 'Ready', description: 'Motivated for one small concrete action.' },
-        { id: 'grateful', label: 'Grateful', description: 'Appreciating my effort and bright spots.' },
-        { id: 'open', label: 'Open-minded', description: 'Willing to try a kinder perspective.' },
+        {
+          id: 'steady',
+          label: 'Steady / Confident',
+          description: 'Feeling capable of handling the situation one piece at a time.',
+        },
+        {
+          id: 'ready',
+          label: 'Ready',
+          description: 'Motivated to start one small, concrete action right away.',
+        },
+        {
+          id: 'grateful',
+          label: 'Grateful',
+          description: 'Appreciating lessons learned, support received, or bright spots noticed.',
+        },
+        {
+          id: 'open',
+          label: 'Open-minded',
+          description: 'Willing to try new perspectives you had not considered before.',
+        },
       ],
     },
   ],

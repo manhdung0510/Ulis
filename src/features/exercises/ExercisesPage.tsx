@@ -139,7 +139,7 @@ export default function ExercisesPage() {
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          {DEEP_EXERCISES.map((id) => renderExerciseCard(id, 'sand'))}
+          {DEEP_EXERCISES.map((id) => renderExerciseCard(id, 'surface'))}
         </div>
       </section>
 
@@ -155,7 +155,7 @@ export default function ExercisesPage() {
             <p className="text-xs text-muted">{t('exercises.distortionListSubtitle')}</p>
           </div>
           <Button
-            variant="secondary"
+            variant="quiet"
             aria-expanded={distortionsOpen}
             onClick={() => setDistortionsOpen((prev) => !prev)}
           >
@@ -183,11 +183,11 @@ export default function ExercisesPage() {
               {categoryItems.map((item) => (
                 <Card key={item.id} tone="surface" className="flex flex-col justify-between gap-2.5 !p-4">
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-serif text-base font-semibold text-ink">{item.name}</h3>
-                      <span className="shrink-0 text-[11px] font-medium text-muted">
-                        {item.pageRef}
-                      </span>
+                    <div className="space-y-0.5">
+                      <h3 className="font-serif text-[15px] font-semibold leading-snug text-ink">
+                        {item.name}
+                      </h3>
+                      <p className="text-[11px] font-medium text-muted">{item.pageRef}</p>
                     </div>
                     <p className="text-xs leading-relaxed text-muted">{item.description}</p>
                     <p className="rounded-sm bg-paper px-2.5 py-2 text-xs italic text-ink">

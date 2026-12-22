@@ -22,6 +22,7 @@ export interface ReframingFrameItem {
 export interface PostEmotionGroup {
   id: string;
   label: string;
+  description?: string;
   emotions: Array<{ id: string; label: string; description: string }>;
 }
 
@@ -109,7 +110,7 @@ export const cbtChipsVi: CbtChipsContent = {
     {
       id: 'evidence',
       label: 'Khung Bằng chứng',
-      starter: 'Bằng chứng thực tế cho thấy suy nghĩ trên chưa hẳn đúng hoàn toàn là ',
+      starter: 'Bằng chứng thực tế phản đối suy nghĩ tiêu cực này là ',
       tone: 'sage',
     },
     {
@@ -121,7 +122,7 @@ export const cbtChipsVi: CbtChipsContent = {
     {
       id: 'action',
       label: 'Khung Hành động nhỏ',
-      starter: 'Góc nhìn khách quan và một bước nhỏ mình có thể làm ngay là ',
+      starter: 'Góc nhìn khách quan và hành động nhỏ mình có thể làm ngay là ',
       tone: 'amber',
     },
   ],
@@ -129,40 +130,104 @@ export const cbtChipsVi: CbtChipsContent = {
     {
       id: 'relief-calm',
       label: 'Nhẹ Nhõm & An Yên',
+      description: 'Dành cho cảm giác trút bỏ được gánh nặng, cơ thể thả lỏng.',
       emotions: [
-        { id: 'nhẹ nhõm', label: 'Nhẹ nhõm', description: 'Trút bớt nút thắt lo âu ban đầu.' },
-        { id: 'thư thái', label: 'Thư thái', description: 'Cơ thể thả lỏng, nhịp thở ổn định.' },
-        { id: 'bình yên', label: 'Bình yên', description: 'Tâm trí phẳng lặng, bớt bức bối.' },
-        { id: 'chấp nhận', label: 'Chấp nhận', description: 'Mở lòng đón nhận thực tế nhẹ nhàng hơn.' },
+        {
+          id: 'nhẹ nhõm',
+          label: 'Nhẹ nhõm',
+          description: 'Cảm thấy nút thắt tâm trí được tháo gỡ, trút bớt sự hoảng loạn/lo âu ban đầu.',
+        },
+        {
+          id: 'thư thái',
+          label: 'Thư thái',
+          description: 'Cơ thể thả lỏng, nhịp thở ổn định, nhịp tim bình tĩnh lại.',
+        },
+        {
+          id: 'bình yên',
+          label: 'Bình yên',
+          description: 'Không còn dằn vặt hay bức bối, tâm trí phẳng lặng.',
+        },
+        {
+          id: 'chấp nhận',
+          label: 'Chấp nhận',
+          description: 'Mở lòng đón nhận sự việc như nó vốn là, không còn đề phòng hay chống đối.',
+        },
       ],
     },
     {
       id: 'empathy-connection',
       label: 'Thấu Cảm & Kết Nối',
+      description: 'Dành cho cảm giác biết xoa dịu bản thân, không còn tự trách.',
       emotions: [
-        { id: 'dịu dàng với bản thân', label: 'Dịu dàng với bản thân', description: 'Bao dung hơn với sai sót của chính mình.' },
-        { id: 'an tâm', label: 'An tâm / Tin tưởng', description: 'Cảm thấy vững dạ và được nâng đỡ.' },
-        { id: 'được thấu hiểu', label: 'Được thấu hiểu', description: 'Thấy suy nghĩ của mình được gọi tên rõ ràng.' },
+        {
+          id: 'dịu dàng với bản thân',
+          label: 'Dịu dàng với bản thân',
+          description: 'Bao dung hơn với sai sót của mình, dừng việc dán nhãn tiêu cực.',
+        },
+        {
+          id: 'an tâm',
+          label: 'An tâm / Tin tưởng',
+          description: 'Cảm thấy an toàn, được nâng đỡ và tin vào sự trợ giúp xung quanh.',
+        },
+        {
+          id: 'được thấu hiểu',
+          label: 'Được thấu hiểu',
+          description: 'Bớt cảm giác cô độc, thấy suy nghĩ của mình được gọi tên và lắng nghe.',
+        },
       ],
     },
     {
       id: 'hope-energy',
       label: 'Hy Vọng & Phấn Chấn',
+      description: 'Dành cho cảm giác năng lượng tích cực quay trở lại.',
       emotions: [
-        { id: 'hy vọng', label: 'Hy vọng', description: 'Nhìn thấy lối mở dịu dàng phía trước.' },
-        { id: 'lạc quan', label: 'Lạc quan', description: 'Thấy thêm nhiều khả năng cân bằng hơn.' },
-        { id: 'hứng thú', label: 'Hứng thú', description: 'Có lại sự tò mò và quan tâm.' },
-        { id: 'phấn chấn', label: 'Phấn chấn', description: 'Nhẹ nhõm hơn và sẵn sàng mỉm cười.' },
+        {
+          id: 'hy vọng',
+          label: 'Hy vọng',
+          description: 'Nhìn thấy ánh sáng cuối đường hầm, tin rằng mọi chuyện rồi sẽ ổn.',
+        },
+        {
+          id: 'lạc quan',
+          label: 'Lạc quan',
+          description: 'Nhìn thấy góc nhìn mới cân bằng và nhiều khả năng tốt đẹp hơn.',
+        },
+        {
+          id: 'hứng thú',
+          label: 'Hứng thú',
+          description: 'Tò mò, quan tâm và muốn tìm hiểu bước tiếp theo.',
+        },
+        {
+          id: 'phấn chấn',
+          label: 'Phấn chấn / Vui vẻ',
+          description: 'Cảm thấy nhẹ nhàng, muốn mỉm cười hoặc chia sẻ với bạn bè.',
+        },
       ],
     },
     {
       id: 'steady-proactive',
       label: 'Vững Vàng & Chủ Động',
+      description: 'Dành cho cảm giác lấy lại sự kiểm soát và sẵn sàng hành động.',
       emotions: [
-        { id: 'vững vàng', label: 'Vững vàng / Tự tin', description: 'Thấy bản thân đủ sức xoay xở từng bước.' },
-        { id: 'sẵn sàng', label: 'Sẵn sàng', description: 'Có động lực làm một việc nhỏ cụ thể.' },
-        { id: 'biết ơn', label: 'Biết ơn', description: 'Trân trọng nỗ lực và điểm sáng vừa nhận ra.' },
-        { id: 'cởi mở', label: 'Cởi mở', description: 'Sẵn sàng thử góc nhìn mới dịu dàng hơn.' },
+        {
+          id: 'vững vàng',
+          label: 'Vững vàng / Tự tin',
+          description: 'Thấy bản thân đủ khả năng ứng phó với tình huống.',
+        },
+        {
+          id: 'sẵn sàng',
+          label: 'Sẵn sàng',
+          description: 'Có động lực để bắt tay vào làm một hành động nhỏ cụ thể ngay lập tức.',
+        },
+        {
+          id: 'biết ơn',
+          label: 'Biết ơn',
+          description: 'Trân trọng bài học rút ra, sự giúp đỡ hoặc những điểm sáng vừa nhận ra.',
+        },
+        {
+          id: 'cởi mở',
+          label: 'Cởi mở',
+          description: 'Sẵn sàng thử những góc nhìn khác mà trước đây mình chưa từng nghĩ tới.',
+        },
       ],
     },
   ],

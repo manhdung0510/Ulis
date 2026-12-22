@@ -112,7 +112,9 @@ export function JournalAnalyticsSection({
                           width="14"
                           height={afterH}
                           rx="3"
-                          fill="#3A6B5C"
+                          fill="#6F876B"
+                          stroke="#8A9A86"
+                          strokeWidth="0.8"
                         />
                         <text
                           x={groupX + 16}
@@ -135,7 +137,7 @@ export function JournalAnalyticsSection({
                   <span>{t('journal.deltaLegendBefore')}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-3 w-3 rounded-sm bg-[#3A6B5C]" aria-hidden="true" />
+                  <span className="h-3 w-3 rounded-sm border border-[#8A9A86] bg-[#6F876B]" aria-hidden="true" />
                   <span>{t('journal.deltaLegendAfter')}</span>
                 </span>
               </div>
@@ -159,30 +161,79 @@ export function JournalAnalyticsSection({
             {distribution.length === 0 ? (
               <p className="text-xs text-muted">{t('journal.plutchikBreakdownEmpty')}</p>
             ) : (
-              <div className="space-y-1.5">
-                {distribution.slice(0, 4).map((item) => (
-                  <div key={item.branch} className="space-y-1">
-                    <div className="flex justify-between text-xs font-medium text-ink">
-                      <span className="inline-flex items-center gap-1.5">
-                        <span
-                          className="h-2.5 w-2.5 rounded-full border border-ink/20"
-                          style={{ backgroundColor: item.colorHex }}
-                          aria-hidden="true"
+              <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+                {/* SVG Donut Chart of all Plutchik emotion shares */}
+                <svg
+                  viewBox="0 0 112 112"
+                  className="h-28 w-28 shrink-0"
+                  role="img"
+                  aria-label={t('journal.plutchikDonutAria')}
+                >
+                  {(() => {
+                    const r = 40;
+                    const circumference = 2 * Math.PI * r;
+                    const total = distribution.reduce((s, d) => s + d.count, 0);
+                    let accumulated = 0;
+                    return distribution.map((item) => {
+                      const fraction = total > 0 ? item.count / total : 0;
+                      const dash = fraction * circumference;
+                      const offset = -accumulated * circumference;
+                      accumulated += fraction;
+                      return (
+                        <circle
+                          key={item.branch}
+                          cx="56"
+                          cy="56"
+                          r={r}
+                          fill="none"
+                          stroke={item.colorHex}
+                          strokeWidth="18"
+                          strokeDasharray={`${dash.toFixed(2)} ${circumference.toFixed(2)}`}
+                          strokeDashoffset={offset.toFixed(2)}
+                          transform="rotate(-90 56 56)"
                         />
-                        <span>{item.label}</span>
-                      </span>
-                      <span>
-                        {item.percent}% ({item.count})
-                      </span>
+                      );
+                    });
+                  })()}
+                  <circle cx="56" cy="56" r="28" fill="#FFFFFF" />
+                  <text
+                    x="56"
+                    y="56"
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fontSize="11"
+                    fontWeight="700"
+                    fill="#111D67"
+                  >
+                    {checkins.length}
+                  </text>
+                </svg>
+
+                <div className="w-full flex-1 space-y-1.5">
+                  {distribution.map((item) => (
+                    <div key={item.branch} className="space-y-1">
+                      <div className="flex justify-between text-xs font-medium text-ink">
+                        <span className="inline-flex items-center gap-1.5">
+                          <span
+                            className="h-2.5 w-2.5 rounded-full border border-ink/20"
+                            style={{ backgroundColor: item.colorHex }}
+                            aria-hidden="true"
+                          />
+                          <span>{item.label}</span>
+                        </span>
+                        <span>
+                          {item.percent}% ({item.count})
+                        </span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-sand">
+                        <div
+                          className="h-full rounded-full"
+                          style={{ width: `${item.percent}%`, backgroundColor: item.colorHex }}
+                        />
+                      </div>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-sand">
-                      <div
-                        className="h-full rounded-full"
-                        style={{ width: `${item.percent}%`, backgroundColor: item.colorHex }}
-                      />
-                    </div>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             )}
           </div>
@@ -235,15 +286,19 @@ export function JournalAnalyticsSection({
               style={{ backgroundColor: letter.dominantColorHex }}
               aria-hidden="true"
             />
-            <span>{letter.dominantBranchLabel}</span>
+            <span>
+              {letter.dominantColorName} ({letter.dominantBranchLabel})
+            </span>
           </span>
         </div>
 
         <p className="text-sm leading-relaxed text-ink">
           {t('journal.weeklyLetterBody', {
+            range: letter.dateRangeLabel,
             exercises: letter.exerciseCount,
             checkins: letter.checkinCount,
             drops: letter.waterDrops,
+            color: letter.dominantColorName,
             emotion: letter.dominantBranchLabel,
           })}
         </p>
