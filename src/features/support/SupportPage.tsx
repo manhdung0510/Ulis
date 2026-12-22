@@ -19,7 +19,7 @@ export default function SupportPage() {
     <div className="space-y-6">
       <header className="space-y-2">
         <h1 className="font-serif text-3xl font-semibold text-ink">{t('support.pageTitle')}</h1>
-        <p className="max-w-2xl text-base text-muted">{t('support.pageIntro')}</p>
+        <p className="max-w-4xl text-base text-muted">{t('support.pageIntro')}</p>
       </header>
 
       <Card tone="sand">

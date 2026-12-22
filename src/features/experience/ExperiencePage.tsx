@@ -45,7 +45,7 @@ export default function ExperiencePage() {
           <h1 className="font-serif text-3xl font-semibold text-ink">
             {t('experience.pageTitle')}
           </h1>
-          <p className="max-w-2xl text-base text-muted">{t('experience.pageIntro')}</p>
+          <p className="max-w-4xl text-base text-muted">{t('experience.pageIntro')}</p>
         </div>
 
         <div className="inline-flex min-h-[44px] items-center gap-2 rounded-sm border border-border-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink shadow-soft">

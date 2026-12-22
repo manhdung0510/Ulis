@@ -98,7 +98,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       </div>
 
       <header className="no-print sticky top-0 z-30 border-b border-border-subtle bg-surface/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-6 lg:px-10">
           <Link
             to="/"
             className="inline-flex min-h-[44px] shrink-0 items-center gap-2.5 font-serif text-xl font-semibold tracking-tight text-ink"
@@ -195,13 +195,13 @@ export function AppLayout({ children }: { children: ReactNode }) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 sm:py-8 md:pb-12 lg:px-8"
+        className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 pb-24 sm:px-6 sm:py-8 md:pb-12 lg:px-10"
       >
         {children}
       </main>
 
       <footer className="no-print border-t border-border-subtle bg-sand/60 pb-20 md:pb-6">
-        <div className="mx-auto max-w-6xl space-y-4 px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1440px] space-y-4 px-4 py-6 sm:px-6 lg:px-10">
           <DemoNotice variant="disclaimer" />
 
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted">

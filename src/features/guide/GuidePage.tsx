@@ -20,7 +20,7 @@ export default function GuidePage() {
       <header className="grid items-center gap-6 md:grid-cols-[1.2fr_0.8fr]">
         <div className="space-y-2">
           <h1 className="font-serif text-3xl font-semibold text-ink">{t('guide.pageTitle')}</h1>
-          <p className="max-w-2xl text-base text-muted">{t('guide.pageIntro')}</p>
+          <p className="max-w-3xl text-base text-muted">{t('guide.pageIntro')}</p>
         </div>
         <Illustration
           name="notebook-desk"

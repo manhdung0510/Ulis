@@ -188,7 +188,7 @@ export function ColoringStudio({ lang, onGardenChange }: ColoringStudioProps) {
             </div>
           )}
 
-          <div className="mx-auto max-w-[380px]">
+          <div className="mx-auto max-w-[460px]">
             <ColoringSvgTemplate
               svgRef={svgRef}
               templateId={templateId}

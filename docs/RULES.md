@@ -48,7 +48,7 @@ Tài liệu này dùng để **siết chặt kỷ luật làm việc** cho cả 
    - Nền tối Navy Blue (`#111D67`) / ảnh bầu trời đêm chỉ dùng làm nền bao, Header, Splash Screen hoặc các khối tiêu đề ngắn chữ trắng rõ nét; toàn bộ vùng bài viết dài và form nhập liệu CBT phải đặt trên nền sáng sạch với chữ đậm đạt độ tương phản tối thiểu **`4.5:1`** (chữ lớn / nút tối thiểu `3:1`).
    - Hỗ trợ `prefers-reduced-motion`: mọi hiệu ứng chạy chữ, nảy chậu cây, lan màu hay xé nháp phải tự dịu hoặc tắt chuyển động khi thiết bị bật giảm hiệu ứng.
 3. **Trải nghiệm chạm & bố cục**:
-   - Giữ tương thích mượt cả **Desktop (`>= 1024px`, tối đa `max-w-6xl`)** và **Mobile (`375px`)**.
+   - Giữ tương thích mượt cả **Desktop (`>= 1024px`, tối đa `max-w-[1440px]`)** và **Mobile (`375px`)**.
    - Vùng chạm tối thiểu **`44×44px`** cho mọi nút, tab, ô chọn trên bánh xe cảm xúc và nút điều hướng.
    - Không lặp 2 nút cùng chức năng trong cùng một khung hình/tab; nút bấm được phải có trạng thái `cursor-pointer`, viền/nền và phản hồi hover/focus rõ ràng.
 

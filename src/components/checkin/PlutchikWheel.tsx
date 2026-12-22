@@ -379,7 +379,7 @@ export function PlutchikWheel({
       )}
 
       {/* Interactive SVG Plutchik Flower Wheel (8 pointed petals × 3 levels + octagonal Dyad sectors) */}
-      <div className="mx-auto max-w-[460px]">
+      <div className="mx-auto max-w-[540px]">
         <svg
           viewBox="0 0 540 540"
           className="h-auto w-full select-none"

@@ -136,7 +136,7 @@ export default function ConsultPage() {
     <div className="space-y-6">
       <header className="space-y-3">
         <h1 className="font-serif text-3xl font-semibold text-ink">{t('consult.pageTitle')}</h1>
-        <p className="max-w-2xl text-base text-muted">{t('consult.pageIntro')}</p>
+        <p className="max-w-4xl text-base text-muted">{t('consult.pageIntro')}</p>
         <DemoNotice variant="consult" />
         <SupportHintLink />
       </header>

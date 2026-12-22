@@ -105,7 +105,7 @@ export default function ExercisesPage() {
         <h1 className="font-serif text-3xl font-semibold text-ink">
           {t('exercises.pageTitle')}
         </h1>
-        <p className="max-w-2xl text-base text-muted">{t('exercises.pageIntro')}</p>
+        <p className="max-w-4xl text-base text-muted">{t('exercises.pageIntro')}</p>
         <DemoNotice variant="disclaimer" />
       </header>
 

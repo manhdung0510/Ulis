@@ -167,7 +167,7 @@ export function EmotionDrawingCanvas({ value, onChange, isEn }: EmotionDrawingCa
   }, [activePoints, activeBrush.size]);
 
   return (
-    <div className="mx-auto max-w-4xl space-y-3.5 rounded-sm border border-border-subtle bg-paper p-4">
+    <div className="mx-auto max-w-5xl space-y-3.5 rounded-sm border border-border-subtle bg-paper p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
           className="flex flex-wrap items-center gap-1.5"

@@ -60,7 +60,7 @@ export default function HomePage() {
             <h1 className="font-serif text-3xl font-semibold leading-tight text-white sm:text-4xl">
               {t('home.title')}
             </h1>
-            <p className="max-w-xl text-base leading-relaxed text-white/90">
+            <p className="max-w-2xl text-base leading-relaxed text-white/90">
               {t('home.subtitle')}
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -91,7 +91,7 @@ export default function HomePage() {
           </div>
 
           <div className="flex justify-center lg:justify-end">
-            <div className="w-full max-w-[230px] overflow-hidden rounded-md border border-[#4C7CDC]/60 bg-[#111D67] p-2 shadow-lifted sm:max-w-[250px]">
+            <div className="w-full max-w-[230px] overflow-hidden rounded-md border border-[#4C7CDC]/60 bg-[#111D67] p-2 shadow-lifted sm:max-w-[270px]">
               <img
                 src={notebookFront01}
                 alt={t('home.heroNotebookAlt')}

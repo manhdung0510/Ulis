@@ -188,7 +188,7 @@ export default function JournalPage() {
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <h1 className="font-serif text-3xl font-semibold text-ink">{t('journal.pageTitle')}</h1>
-          <p className="max-w-2xl text-base text-muted">{t('journal.pageIntro')}</p>
+          <p className="max-w-4xl text-base text-muted">{t('journal.pageIntro')}</p>
         </div>
 
         <Button
